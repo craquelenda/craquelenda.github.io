@@ -79,7 +79,8 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
   <g transform="translate(113 22)"><path d="M-13 0L-15 -15L-7 -8L0 -19L7 -8L15 -15L13 0Z" fill="var(--acc)" stroke="#111" stroke-width="1.8" stroke-linejoin="round"/><rect x="-13" y="-2" width="26" height="4" rx="1" fill="var(--acc)" stroke="#111" stroke-width="1.6"/><circle cx="0" cy="-19" r="2" fill="#fff" stroke="#111" stroke-width="1"/><circle cx="-15" cy="-15" r="1.8" fill="#fff" stroke="#111" stroke-width="1"/><circle cx="15" cy="-15" r="1.8" fill="#fff" stroke="#111" stroke-width="1"/></g>
   <path d="M124 55l9 9" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/><text x="138" y="60" font-family="Anton,Impact,sans-serif" font-size="46" fill="var(--ink)" textLength="54" lengthAdjust="spacingAndGlyphs">UE</text>
   <text x="103" y="76" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="700" font-size="10" letter-spacing="2.4" fill="var(--acc)">DE PROMESSA A LENDA</text></svg></div>
- <select id="cur-pick" aria-label="Moeda do jogo"><option value="BRL">R$ Real</option><option value="EUR">€ Euro</option><option value="USD">US$ Dólar</option><option value="GBP">£ Libra</option></select>
+ <div class="hdr-r"><button id="b-sound" class="ico" aria-label="Som e vibração" aria-pressed="true"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="sw-on" d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path class="sw-off" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+ <select id="cur-pick" aria-label="Moeda do jogo"><option value="BRL">R$ Real</option><option value="EUR">€ Euro</option><option value="USD">US$ Dólar</option><option value="GBP">£ Libra</option></select></div>
 </header>
 <nav class="tabs" role="tablist">
  <button role="tab" id="t-jogar" aria-selected="true" data-tab="jogar">Jogar</button>
@@ -326,7 +327,7 @@ td.q1{box-shadow:inset 3px 0 #4ea1ff}td.q2{box-shadow:inset 3px 0 #ff9f43}td.q3{
 .beams{animation:beam 4s ease-in-out infinite alternate}
 @keyframes beam{to{opacity:.6}}
 .hball{transform-box:fill-box;transform-origin:center;animation:kick 2.4s cubic-bezier(.3,.6,.4,1) infinite}
-@keyframes kick{0%,15%{transform:none}55%{transform:translate(-156px,-90px) scale(.5)}56%,100%{transform:translate(-156px,-90px) scale(.5);opacity:0}}
+@keyframes kick{0%,15%{transform:none}55%{transform:translate(-150px,-118px) scale(.5)}56%,100%{transform:translate(-150px,-118px) scale(.5);opacity:0}}
 .hh-txt{padding:4px 18px 18px;background:linear-gradient(180deg,#0f4a29,#0b2e1f)}
 .hh-txt .kick{margin:0;color:var(--acc);font-weight:700;font-size:14px}
 .hh-txt h2{font-size:clamp(28px,7vw,40px);margin:4px 0 8px;color:#fff}
@@ -369,6 +370,17 @@ td.q1{box-shadow:inset 3px 0 #4ea1ff}td.q2{box-shadow:inset 3px 0 #ff9f43}td.q3{
 .pix-box code{display:block;font:600 15px/1.4 ui-monospace,Menlo,monospace;color:var(--ink);background:rgba(0,0,0,.35);border:1px dashed var(--acc);border-radius:8px;padding:10px;margin:6px 0 10px;overflow-wrap:anywhere;user-select:all}
 .inst .isteps{margin:0;padding-left:22px;display:grid;gap:6px;font-size:15.5px}
 .inst .isteps b{color:#fff}
+.hdr-r{display:flex;gap:8px;align-items:center}
+.ico{min-height:38px;width:42px;padding:0;display:grid;place-items:center;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--ink)}
+.ico[aria-pressed=false]{color:var(--mute)}.ico[aria-pressed=true] .sw-off,.ico[aria-pressed=false] .sw-on{display:none}
+.goal.shake{animation:shake .45s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+.goal.cheer{animation:pulse .6s ease-out}
+@keyframes pulse{50%{transform:scale(1.025)}}
+.shareov{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.82);display:grid;place-items:center;padding:16px;animation:fade .25s}
+.shareov .box{width:min(440px,100%);max-height:100%;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:center}
+.shareov img{width:100%;height:auto;border-radius:12px;display:block;margin:0 auto 10px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.shareov .row{margin-top:8px}
 </style>
 
 <script>
@@ -474,6 +486,31 @@ let installEvt=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(UI.tab==='jogar'&&!S)render()});
 addEventListener('appinstalled',()=>{installEvt=null;toast('Craque instalado! Procure o ícone na tela inicial.')});
 
+/* ================= SOM E VIBRAÇÃO ================= */
+// sons sintetizados na hora com Web Audio (sem arquivos)
+const SFX={ctx:null,on:true};
+try{const v=localStorage.getItem('craque_sound');if(v!==null)SFX.on=v!=='0'}catch(e){}
+function ac(){if(!SFX.ctx){try{SFX.ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(SFX.ctx.state==='suspended')SFX.ctx.resume().catch(()=>{});return SFX.ctx}
+function tone(f,d,type='sine',vol=.2,slide=0,delay=0){const c=ac();if(!c)return;const t=c.currentTime+delay,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.05)}
+function noise(d,vol=.2,freq=1000,q=.7,delay=0,att=.02){const c=ac();if(!c)return;const t=c.currentTime+delay,n=Math.floor(c.sampleRate*d),b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;const src=c.createBufferSource();src.buffer=b;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;f.Q.value=q;const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+d);src.connect(f).connect(g).connect(c.destination);src.start(t);src.stop(t+d)}
+function whistle(d=.4,delay=0){const c=ac();if(!c)return;const t=c.currentTime+delay,o=c.createOscillator(),l=c.createOscillator(),lg=c.createGain(),g=c.createGain();o.type='sine';o.frequency.value=2900;l.frequency.value=34;lg.gain.value=180;l.connect(lg).connect(o.frequency);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.02);g.gain.setValueAtTime(.12,t+d-.05);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(c.destination);o.start(t);l.start(t);o.stop(t+d+.05);l.stop(t+d+.05)}
+const SOUNDS={
+ tap:()=>tone(700,.05,'triangle',.05),
+ good:()=>{tone(660,.12,'triangle',.12);tone(990,.2,'triangle',.11,0,.09)},
+ bad:()=>{tone(300,.25,'sawtooth',.05,.7);tone(220,.3,'sawtooth',.04,.7,.12)},
+ whistle:()=>{whistle(.18);whistle(.45,.24)},
+ crowd:(len=2.2)=>{noise(len,.28,650,.45,0,.25);noise(len*.85,.16,1600,.9,.08,.35);noise(len*.6,.1,3000,1.2,.15,.3)},
+ groan:()=>{noise(1.3,.2,380,.6,0,.15);tone(240,.9,'sawtooth',.03,.55)},
+ stamp:()=>{tone(140,.2,'sine',.55,.45);noise(.12,.4,900,.9)},
+ save:()=>{tone(95,.22,'sine',.5,.6);noise(.14,.3,320,.7);SOUNDS.crowd(1.7)},
+ coin:()=>{tone(988,.08,'square',.04);tone(1319,.28,'square',.04,0,.08)},
+ card:()=>{whistle(.12);whistle(.5,.18)},
+ fanfare:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.26,'triangle',.13,0,i*.14));tone(1047,.7,'triangle',.12,0,.56);tone(1319,.7,'triangle',.07,0,.56);SOUNDS.crowd(2.6)}
+};
+function sfx(n,...a){if(!SFX.on)return;try{SOUNDS[n]&&SOUNDS[n](...a)}catch(e){}}
+function buzz(p){if(!SFX.on)return;try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 /* ================= UTIL ================= */
 const $=id=>document.getElementById(id);
 const R=Math.random;
@@ -540,7 +577,7 @@ const ACHS=[
 let pendingToasts=[];
 function unlock(id){
  if(!S.runAch.includes(id))S.runAch.push(id);
- if(!ACH[id]){ACH[id]={d:new Date().toLocaleDateString('pt-BR'),p:S.p.name};ls.set('craque_ach',ACH);pendingToasts.push('Conquista: '+ACHS.find(x=>x[0]===id)[1])}
+ if(!ACH[id]){ACH[id]={d:new Date().toLocaleDateString('pt-BR'),p:S.p.name};ls.set('craque_ach',ACH);pendingToasts.push('Conquista: '+ACHS.find(x=>x[0]===id)[1]);setTimeout(()=>sfx('coin'),300)}
 }
 // arte única de cada conquista (glifo desenhado em 0..48, cor "G" = metal da conquista)
 const BADGE={
@@ -687,6 +724,29 @@ const MID=[
  {id:'machucado',t:'Dor muscular antes da decisão',x:()=>'O departamento médico diz que você pode jogar, mas corre risco de lesão.',o:[
   {l:'Jogar a decisão',s:'Pelo time',r:[[.6,'Jogou no limite e decidiu a partida.',{form:.3,fame:5,team:5}],[.4,'Sentiu a coxa no primeiro tempo.',{inj:1,form:-.3}]]},
   {l:'Ficar de fora',s:'Preservar o corpo',r:[[1,'O time sentiu sua falta, mas você voltou inteiro.',{team:-2}]]}]},
+ {id:'sacrificio',t:'Machucado no jogo grande',x:()=>`Clássico decisivo, 30 do segundo tempo. Você sente uma fisgada na coxa e o placar está empatado.`,o:[
+  {l:'Continuar no sacrifício',s:'Pelo time e pela torcida',r:[[.45,'Mancando, você deu a assistência do gol da vitória. Virou herói.',{form:.3,fame:7,team:6,men:4}],[.55,'A lesão piorou. Você saiu de maca e vai ficar um tempo fora.',{inj:1,pot:-1,form:-.3,men:-5}]]},
+  {l:'Pedir substituição',s:'Preservar o corpo',r:[[.7,'O reserva entrou bem e o time segurou o empate. Decisão madura.',{men:2}],[.3,'O time levou a virada depois que você saiu. A torcida cobrou.',{fame:-2,men:-4}]]},
+  {l:'Pedir para o médico enfaixar',s:'Tentar até o intervalo da dor',r:[[.6,'Com a coxa enfaixada, você aguentou até o apito final.',{form:.1,team:3}],[.4,'Não deu. Precisou sair dez minutos depois.',{form:-.1}]]}]},
+ {id:'cobrador',t:'Pênalti nos acréscimos',w:()=>S.p.pos!=='GOL',x:()=>'Pênalti aos 49 do segundo tempo. Você é o cobrador oficial, mas o capitão pegou a bola e quer bater.',o:[
+  {l:'Pegar a bola e bater',s:'Responsabilidade é sua',r:[[.65,'Bateu firme no ângulo. Gol da vitória!',{form:.3,fame:6,men:5}],[.35,'O goleiro defendeu. Noite difícil.',{form:-.2,men:-7,team:-2}]]},
+  {l:'Deixar o capitão bater',s:'Respeitar a hierarquia',r:[[.6,'Ele converteu e correu para te abraçar.',{team:7}],[.4,'Ele errou. Nos bastidores, perguntaram por que você não bateu.',{team:2,fame:-2}]]}]},
+ {id:'provocacao',t:'Provocação em campo',x:()=>'O zagueiro rival passa o jogo inteiro te provocando e pisando no seu pé.',o:[
+  {l:'Revidar',s:'Ninguém me pisa',r:[[.5,'O árbitro viu só o seu revide. Vermelho.',{card:3,men:-6,fame:3}],[.5,'Vocês dois levaram amarelo e o clima esquentou.',{form:-.1,fame:2}]]},
+  {l:'Responder com futebol',s:'Caneta e gol',r:[[.6,'Uma caneta humilhante e um gol. O vídeo rodou o mundo.',{form:.3,fame:8,men:5}],[.4,'Ele te tirou do sério e você sumiu do jogo.',{form:-.2,men:-3}]]},
+  {l:'Ignorar e pedir calma ao árbitro',s:'Cabeça fria',r:[[1,'O árbitro passou a proteger você. Jogo tranquilo.',{men:3,team:2}]]}]},
+ {id:'intervalo',t:'Vestiário no intervalo',w:()=>S.age>=22,x:()=>`O ${club(S.club).n} perde por 2 a 0 no intervalo. Todo mundo de cabeça baixa no vestiário.`,o:[
+  {l:'Fazer um discurso inflamado',s:'Liderança',r:[[.55,'O time voltou outro e virou o jogo. Você virou referência.',{team:9,fame:5,form:.2}],[.45,'Ninguém comprou o discurso e a derrota veio mesmo assim.',{team:-3,men:-3}]]},
+  {l:'Deixar o técnico falar',s:'Cada um no seu papel',r:[[1,'O técnico ajeitou o time e vocês buscaram o empate.',{men:1}]]}]},
+ {id:'mao',t:'A bola bateu na mão',w:()=>S.p.pos!=='GOL',x:()=>'No lance do seu gol, a bola resvalou na sua mão. O árbitro não viu e o VAR ainda está checando.',o:[
+  {l:'Avisar o árbitro',s:'Fair play total',r:[[1,'Gol anulado, mas você foi aplaudido até pela torcida rival.',{fame:8,men:5,form:-.1}]]},
+  {l:'Comemorar como se nada fosse',s:'Malandragem',r:[[.6,'O VAR não pegou. Gol validado!',{form:.2,fame:3}],[.4,'O VAR flagrou, anulou e ainda te deu amarelo.',{card:1,fame:2,men:-4}]]}]},
+ {id:'invasor',t:'Torcedor invade o campo',x:()=>'Depois do seu gol, um garoto invade o gramado para te abraçar. Os seguranças correm atrás dele.',o:[
+  {l:'Abraçar o garoto',s:'Momento mágico',r:[[1,'A foto do abraço virou capa de todos os sites esportivos.',{fame:8,men:5}]]},
+  {l:'Deixar os seguranças agirem',s:'Regras são regras',r:[[1,'O jogo seguiu normalmente.',{}]]}]},
+ {id:'saida_gol',t:'Bola alçada nos acréscimos',w:()=>S.p.pos==='GOL',x:()=>'Último lance da final do turno: escanteio, área lotada e a bola vem fechada no segundo pau.',o:[
+  {l:'Sair do gol e socar a bola',s:'Coragem',r:[[.6,'Soco firme, bola longe, apito final. Paredão!',{form:.3,fame:6,team:4}],[.4,'Você furou e o atacante cabeceou para o gol vazio.',{form:-.3,men:-6}]]},
+  {l:'Ficar embaixo da trave',s:'Segurança',r:[[.55,'O cabeceio veio no meio e você encaixou.',{form:.2,men:3}],[.45,'O cabeceio foi no ângulo. Indefensável.',{men:-2}]]}]},
  {id:'influencer',t:'Live com influenciador',w:()=>S.fame>=20,x:()=>'Um influenciador gigante te convidou para uma live na véspera de um jogo.',o:[
   {l:'Topar a live',s:'Milhões de seguidores',r:[[.65,'A live bateu recorde. Você ganhou seguidores e patrocínio.',{fame:8,money:'+4%'}],[.35,'Você falou demais sobre o técnico na live. Climão.',{fame:6,team:-6,men:-4}]]},
   {l:'Recusar',s:'Discrição',r:[[1,'Ficou na sua. O técnico notou.',{team:2}]]}]}
@@ -894,7 +954,7 @@ function advance(){
  while(!S.pending&&!S.ended&&loops<5){
   loops++;
   if(!S.cur){S.prev={ovr:S.ovr,val:value(),men:S.men,fame:S.fame,team:S.team??60,sal:S.sal};startSeason();
-   const mc={intensa:.65,normal:.5,expresso:.38}[S.mode];
+   const mc={intensa:.72,normal:.55,expresso:.4}[S.mode];
    if(R()<mc){const rec=S.flags.recentMid||[];const pool=MID.filter(e=>(!e.w||e.w())&&!rec.includes(e.id));const e=pick(pool.length?pool:MID);S.flags.recentMid=[e.id,...rec].slice(0,4);S.pending={type:'event',id:e.id,mid:1};break}}
   if(!processContests())break;
   finishSeason();
@@ -985,7 +1045,7 @@ function choose(i){
  if(P.type==='xfer'){
   const o=P.offers[i];
   if(!o){S.pending={type:'res',good:1,txt:`Você segue no ${club(S.club).n}.`,fx:'Moral +2'};S.men=cl(S.men+2,5,100)}
-  else{const old=S.sal;moveTo(o);S.men=cl(S.men+4,5,100);S.pending={type:'signed',o,old}}
+  else{const old=S.sal;moveTo(o);S.men=cl(S.men+4,5,100);S.pending={type:'signed',o,old};const d=RM?200:1500;setTimeout(()=>{sfx('stamp');buzz(45)},d);if(!o.loan)setTimeout(()=>sfx('coin'),d+350)}
   save();render();return}
  if(P.type==='event'){
   if(P.id==='aposentar'){
@@ -999,7 +1059,7 @@ function choose(i){
   const good=!(e.men<0||e.ovr<0||e.inj||(typeof e.money==='string'&&e.money.startsWith('-')));
   let next=null;
   if(e.xfer){const offers=genOffers(e.xfer==='home'?'home':undefined);if(offers.length)next={type:'xfer',offers,why:e.xfer==='home'?'Clubes do seu país querem você de volta.':'Propostas chegaram.'}}
-  S.pending={type:'res',good,txt:res[1],fx,next,mid:P.mid};save();render();return}
+  S.pending={type:'res',good,txt:res[1],fx,next,mid:P.mid};save();render();if(good){sfx('good');buzz(20)}else{sfx('bad');buzz([60,40,60])}return}
 }
 
 /* ============ MINIJOGOS ============ */
@@ -1055,6 +1115,14 @@ function finishMini(){
  P.won=R()<wp;
  if(P.won&&P.g==='ref'&&P.out==='fair')unlock('fairplay');
  save();render();
+ if(P.g==='pen'){const gk=S.p.pos==='GOL';
+  if(P.saved){sfx(gk?'save':'groan');if(gk)buzz([40,30,80]);else buzz([80,50,80])}
+  else if(P.miss){sfx(gk?'crowd':'groan',1.4);buzz(gk?[40,30,80]:[80,50,80])}
+  else{sfx(gk?'groan':'crowd');if(!gk)buzz([40,30,40,30,120])}}
+ else if(P.out==='rival'){sfx('card');setTimeout(()=>sfx('crowd',1.6),500);buzz(60)}
+ else if(P.out==='voce'){sfx('card');sfx('bad');buzz([200,80,200])}
+ else if(P.out==='amarelo'){sfx('card');buzz(60)}
+ else if(P.out==='fair'){sfx('crowd',1.5);buzz(30)}
 }
 function afterMini(){
  const P=S.pending;const t=P.t;
@@ -1171,13 +1239,52 @@ function head(L,happy){
  const sk=SKINS[L.skin]||SKINS[2],hc=HAIRC[L.hc]||HAIRC[0],ey=EYES[L.eyes]||EYES[0],dk=mix(sk,'#000000',.22);
  const back={afro:`<circle cx="50" cy="32" r="27" fill="${hc}"/><circle cx="30" cy="42" r="11" fill="${hc}"/><circle cx="70" cy="42" r="11" fill="${hc}"/>`,longo:`<path d="M29 38Q28 12 50 12Q72 12 71 38L74 70H61L62 42H38L39 70H26Z" fill="${hc}"/>`}[L.hair]||'';
  const front={raspado:`<path d="M33 38Q32 17 50 16Q68 17 67 38Q64 25 50 24Q36 25 33 38Z" fill="${hc}" opacity=".45"/>`,curto:`<path d="M32 40Q30 15 50 14Q70 15 68 40Q66 27 58 25Q50 30 42 25Q34 27 32 40Z" fill="${hc}"/>`,cacheado:[[36,24],[44,18],[52,16],[60,19],[66,26],[33,32],[67,33],[48,22]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="${hc}"/>`).join(''),afro:`<path d="M31 36Q34 22 50 22Q66 22 69 36Q60 28 50 29Q40 28 31 36Z" fill="${hc}"/>`,moicano:`<path d="M33 38Q32 18 50 17Q68 18 67 38Q64 26 50 25Q36 26 33 38Z" fill="${hc}" opacity=".3"/><path d="M44 30Q45 8 50 6Q55 8 56 30Z" fill="${hc}"/>`,longo:`<path d="M31 40Q30 15 50 14Q70 15 69 40Q60 24 50 24Q40 24 31 40Z" fill="${hc}"/>`}[L.hair]||`<ellipse cx="44" cy="27" rx="6" ry="3" fill="#fff" opacity=".25"/>`;
+ const gloss=['curto','longo','cacheado','afro','moicano'].includes(L.hair)?`<path d="M39 22.5Q46 18.5 54 19.5" stroke="#fff" stroke-opacity=".22" stroke-width="2.2" fill="none" stroke-linecap="round"/>`:'';
  const bd={rala:`<path d="M33 44Q34 64 50 67Q66 64 67 44Q64 57 56 58Q50 55 44 58Q36 57 33 44Z" fill="${hc}" opacity=".35"/>`,bigode:`<path d="M42 54Q50 49 58 54Q50 56 42 54Z" fill="${hc}"/>`,cavanhaque:`<path d="M42 54Q50 50 58 54Q50 55.5 42 54Z" fill="${hc}"/><path d="M45 60Q50 69 55 60Q50 62 45 60Z" fill="${hc}"/>`,cheia:`<path d="M32 42Q33 66 50 68Q67 66 68 42Q65 56 57 58Q50 53 43 58Q35 56 32 42Z" fill="${hc}"/><path d="M42 54Q50 50 58 54Q50 56 42 54Z" fill="${hc}"/>`}[L.beard]||'';
+ const ol=mix(sk,'#000000',.38);
  const lip=mix(sk,'#a3423a',.42),lipD=mix(sk,'#4a1612',.55);
  const mouth=happy?`<path d="M43.6 55.4Q50 55.9 56.4 55.4Q55.4 62.6 50 62.8Q44.6 62.6 43.6 55.4Z" fill="#5c1a16"/><path d="M44.6 55.8Q50 56.4 55.4 55.8L55 57.6Q50 58.5 45 57.6Z" fill="#fff"/><path d="M46.6 61.2Q50 62.6 53.4 61.2Q50 60.2 46.6 61.2Z" fill="#c4564d"/><path d="M43.6 55.4Q50 54.6 56.4 55.4" stroke="${lipD}" stroke-width="1" fill="none" stroke-linecap="round"/>`
  :`<path d="M45.6 56.6Q47.8 55.7 50 56.2Q52.2 55.7 54.4 56.6Q50 57.6 45.6 56.6Z" fill="${lip}"/><path d="M46 56.9Q50 60 54 56.9Q50 58.3 46 56.9Z" fill="${mix(lip,'#ffffff',.08)}"/><path d="M45.4 56.8Q50 58.2 54.6 56.8" stroke="${lipD}" stroke-width=".9" fill="none" stroke-linecap="round"/><path d="M44.8 56.3l.8.6M55.2 56.3l-.8.6" stroke="${lipD}" stroke-width=".7" stroke-linecap="round"/>`;
- return `${back}<rect x="44" y="56" width="12" height="16" fill="${dk}"/><ellipse cx="32.5" cy="44" rx="3.5" ry="5" fill="${sk}"/><ellipse cx="67.5" cy="44" rx="3.5" ry="5" fill="${sk}"/><ellipse cx="50" cy="42" rx="17" ry="21" fill="${sk}"/>
- ${front}<ellipse cx="43" cy="43" rx="3.3" ry="2.3" fill="#fff"/><ellipse cx="57" cy="43" rx="3.3" ry="2.3" fill="#fff"/><circle cx="43.4" cy="43" r="1.7" fill="${ey}"/><circle cx="57.4" cy="43" r="1.7" fill="${ey}"/><circle cx="43.4" cy="43" r=".8" fill="#111"/><circle cx="57.4" cy="43" r=".8" fill="#111"/>
- <path d="M39 38.5Q43 36.5 47 38.5M53 38.5Q57 36.5 61 38.5" stroke="${L.hair==='careca'?dk:hc}" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M50.5 44.5Q49 49.5 49.2 51Q50.4 52.3 52.6 51.2" stroke="${dk}" stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".8"/><ellipse cx="50.5" cy="52" rx="2.6" ry="1" fill="${dk}" opacity=".25"/>${bd}${mouth}`;
+ return `${back}<rect x="44" y="56" width="12" height="16" fill="${dk}"/><ellipse cx="32.5" cy="44" rx="3.5" ry="5" fill="${sk}" stroke="${ol}" stroke-width=".6"/><ellipse cx="67.5" cy="44" rx="3.5" ry="5" fill="${sk}" stroke="${ol}" stroke-width=".6"/><path d="M32.4 41.5q-1.4 2.5.2 5M67.6 41.5q1.4 2.5-.2 5" stroke="${dk}" stroke-width=".9" fill="none" stroke-linecap="round"/>
+ <ellipse cx="50" cy="42" rx="17" ry="21" fill="${sk}" stroke="${ol}" stroke-width=".7"/>
+ <path d="M33.4 46Q35 60.5 50 63Q65 60.5 66.6 46Q64 57 50 59.2Q36 57 33.4 46Z" fill="${dk}" opacity=".22"/>
+ <ellipse cx="44" cy="30" rx="7" ry="4" fill="#fff" opacity=".08"/>
+ <ellipse cx="39.5" cy="50.5" rx="3.4" ry="1.9" fill="#e5735f" opacity=".22"/><ellipse cx="60.5" cy="50.5" rx="3.4" ry="1.9" fill="#e5735f" opacity=".22"/>
+ ${front}<ellipse cx="43" cy="43.2" rx="3.4" ry="2.4" fill="#fff"/><ellipse cx="57" cy="43.2" rx="3.4" ry="2.4" fill="#fff"/><circle cx="43.4" cy="43.3" r="1.8" fill="${ey}"/><circle cx="57.4" cy="43.3" r="1.8" fill="${ey}"/><circle cx="43.4" cy="43.3" r=".85" fill="#111"/><circle cx="57.4" cy="43.3" r=".85" fill="#111"/><circle cx="44.1" cy="42.6" r=".55" fill="#fff"/><circle cx="58.1" cy="42.6" r=".55" fill="#fff"/>
+ <path d="M39.4 42.6Q43 40.2 46.6 42.4M53.4 42.4Q57 40.2 60.6 42.6" stroke="#2a1d17" stroke-width=".9" fill="none" stroke-linecap="round"/>
+ <path d="M38.8 38.4Q42.8 36 47.2 37.8M52.8 37.8Q57.2 36 61.2 38.4" stroke="${L.hair==='careca'?dk:hc}" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M50.5 44.5Q49 49.5 49.2 51Q50.4 52.3 52.6 51.2" stroke="${dk}" stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".8"/><ellipse cx="50.5" cy="52" rx="2.6" ry="1" fill="${dk}" opacity=".25"/><path d="M51.6 45.5Q52.2 48.5 51.8 50" stroke="#fff" stroke-opacity=".25" stroke-width=".8" fill="none" stroke-linecap="round"/>${gloss}${bd}${mouth}`;
+}
+// membro cônico entre dois pontos (para braços e pernas)
+function limb(a,b,w1,w2,fill){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,h1=w1/2,h2=w2/2;
+ const P=[[a[0]+nx*h1,a[1]+ny*h1],[b[0]+nx*h2,b[1]+ny*h2],[b[0]-nx*h2,b[1]-ny*h2],[a[0]-nx*h1,a[1]-ny*h1]].map(p=>p.map(v=>v.toFixed(1)).join(' '));
+ return `<path d="M${P[0]}L${P[1]}L${P[2]}L${P[3]}Z" fill="${fill}"/><circle cx="${a[0]}" cy="${a[1]}" r="${h1}" fill="${fill}"/><circle cx="${b[0]}" cy="${b[1]}" r="${h2}" fill="${fill}"/>`}
+// jogador de corpo inteiro: pose 'lift' (levantando a taça) ou 'kick' (chutando)
+function playerFig(o){
+ const{pose,look:L,kit:K,skin:SK,num,trophy,crestId}=o;
+ const id='pf'+(uid++),T=(K.c3&&K.c3!==K.c1)?K.c3:K.c2;
+ const SH=o.short||K.c2,SO=o.sock||K.c1,SO2=T,skD=mix(SK,'#000000',.2);
+ const J=pose==='lift'?{sh:[[98,172],[142,172]],el:[[100,135],[140,135]],ha:[[108,104],[132,104]],hip:[[109,251],[131,251]],kn:[[107,272],[133,272]],an:[[105,290],[135,290]],head:[78,102,.84]}
+  :{sh:[[101,172],[139,170]],el:[[73,193],[163,193]],ha:[[47,176],[178,221]],hip:[[110,250],[130,250]],kn:[[105,272],[150,266]],an:[[100,292],[176,262]],head:[78,100,.84]};
+ const torso='M96 165C106 158.5 134 158.5 144 165Q148.5 169 149.5 176C148.5 186 146 196 143.5 206C142.6 216 142.6 224 143.5 231H96.5C97.4 224 97.4 216 96.5 206C94 196 91.5 186 90.5 176Q91.5 169 96 165Z';
+ const boot=(x,y,dir)=>`<g transform="translate(${x} ${y}) scale(${dir} 1)"><path d="M-6-5q-2 7 4 8h16q4 0 4-3t-5-4l-7-3q-4-1-6 0z" fill="#16161a"/><path d="M-4 3h20" stroke="${K.c1}" stroke-width="1.6"/><path d="M-1 4v2M5 4v2M11 4v2" stroke="#55555c" stroke-width="1.6"/></g>`;
+ const arm=(i)=>{const s=J.sh[i],e=J.el[i],h=J.ha[i];const mid=[s[0]+(e[0]-s[0])*.45,s[1]+(e[1]-s[1])*.45];
+  return `${limb(s,e,14,12,`url(#${id}sk)`)}${limb(e,h,12,9.5,SK)}${limb(s,mid,19,17,K.c1)}<path d="M${(mid[0]-8).toFixed(1)} ${mid[1].toFixed(1)}h16" stroke="${T}" stroke-width="3" stroke-linecap="round" transform="rotate(${(Math.atan2(e[1]-s[1],e[0]-s[0])*180/Math.PI+90).toFixed(0)} ${mid[0].toFixed(1)} ${mid[1].toFixed(1)})"/><ellipse cx="${h[0]}" cy="${h[1]}" rx="6.5" ry="6" fill="${SK}"/><path d="M${h[0]-4} ${h[1]-2}q4-3 8 0" stroke="${skD}" stroke-width="1" fill="none"/>`};
+ const leg=(i,dir)=>`${limb(J.hip[i],J.kn[i],15,12,`url(#${id}sk)`)}${limb(J.kn[i],J.an[i],12,10,SO)}${(()=>{const k=J.kn[i],a=J.an[i];const q=t=>[+(k[0]+(a[0]-k[0])*t).toFixed(1),+(k[1]+(a[1]-k[1])*t).toFixed(1)];const p1=q(.3),p2=q(.42);return limb(p1,p2,11.6,11.2,SO2).replace(/<circle[^>]*\/>/g,'')})()}${boot(J.an[i][0],J.an[i][1]+3,dir)}`;
+ return `<defs><clipPath id="${id}t"><path d="${torso}"/></clipPath>
+ <linearGradient id="${id}g" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".32"/><stop offset=".42" stop-color="#fff" stop-opacity=".14"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".34"/></linearGradient>
+ <linearGradient id="${id}sk" x1="0" x2="1"><stop offset="0" stop-color="${mix(SK,'#000000',.16)}"/><stop offset=".5" stop-color="${SK}"/><stop offset="1" stop-color="${mix(SK,'#000000',.22)}"/></linearGradient></defs>
+ <ellipse cx="${pose==='lift'?120:128}" cy="296" rx="${pose==='lift'?62:72}" ry="7" fill="rgba(0,0,0,.35)"/>
+ ${leg(0,-1)}${leg(1,pose==='lift'?1:1)}
+ ${(()=>{const sp='M97 229H143Q145.5 236 146.5 243L147.5 255Q137 258.5 125.5 255.5L121.5 247.5H118.5L114.5 255.5Q103 258.5 92.5 255L93.5 243Q94.5 236 97 229Z';return `<path d="${sp}" fill="${SH}"/><path d="${sp}" fill="url(#${id}g)" opacity=".75"/><path d="${sp}" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="1"/>`})()}
+ <path d="M95.2 235L93.4 254.6M144.8 235L146.6 254.6" stroke="${SO2}" stroke-width="2.6"/><path d="M110 232q1.5 9 .5 19M130 232q-1.5 9-.5 19M118 247q2-3 4 0" stroke="rgba(0,0,0,.14)" stroke-width="1.3" fill="none"/><path d="M98 231.5h44" stroke="rgba(0,0,0,.2)" stroke-width="1.4"/>
+ <g class="${pose==='lift'?'arms':''}">${arm(0)}${arm(1)}${trophy||''}${pose==='lift'?`<ellipse cx="${J.ha[0][0]+1}" cy="${J.ha[0][1]-3}" rx="6.5" ry="6" fill="${SK}"/><ellipse cx="${J.ha[1][0]-1}" cy="${J.ha[1][1]-3}" rx="6.5" ry="6" fill="${SK}"/>`:''}</g>
+ <g clip-path="url(#${id}t)"><rect x="80" y="150" width="80" height="90" fill="${K.c1}"/><g transform="translate(78 156) scale(.72 .66)">${kitPats(K)}</g>
+  <path d="M104 170q-2 18 1 36q1 12 0 24M136 170q2 18-1 36q-1 12 0 24" stroke="rgba(0,0,0,.1)" stroke-width="1.8" fill="none"/><path d="M100 200q20 6 40 0M99 218q21 5 42 0" stroke="rgba(0,0,0,.08)" stroke-width="1.4" fill="none"/><path d="M92 176q4 14 6 30M148 176q-4 14-6 30" stroke="rgba(0,0,0,.18)" stroke-width="3" fill="none"/>
+  <rect x="80" y="150" width="80" height="90" fill="url(#${id}g)"/></g>
+ <path d="${torso}" fill="none" stroke="rgba(0,0,0,.3)" stroke-width="1.1"/><path d="M96.6 229.5H143.4" stroke="${T}" stroke-width="2.6"/>
+ <path d="M112 152h16v12h-16z" fill="${skD}"/><path d="M108 163Q120 174 132 163" fill="${mix(SK,'#000000',.1)}" stroke="${T}" stroke-width="3.6" stroke-linejoin="round"/>
+ ${crestId!=null?`<g transform="translate(98 178)">${crest(crestId,12)}</g>`:''}<text x="135" y="197" text-anchor="middle" font-family="Anton,Impact" font-size="17" fill="${contrast(K.c2,K.c1)>2.2?K.c2:inkOn(K.c1)}" stroke="rgba(0,0,0,.35)" stroke-width=".6" paint-order="stroke">${num}</text>
+ <g transform="translate(${J.head[0]} ${J.head[1]}) scale(${J.head[2]})">${head(L,pose==='lift').replace(/<rect x="44" y="56" width="12" height="16"[^>]*\/>/,'')}</g>`;
 }
 function avatar(L,kit,size,num,cid){
  const id='av'+(uid++),c=kit,A=c.c1,T=(c.c3&&c.c3!==c.c1)?c.c3:c.c2;
@@ -1200,12 +1307,24 @@ const clubAvatar=(cid,size)=>avatar(look(),club(cid),size,S.p.num,cid);
 
 /* ============ RENDER ============ */
 const bar=v=>`<div class="bar"><i style="width:${cl(v,0,100)}%"></i></div>`;
+const cuDone=new Set();
+function countUps(){
+ document.querySelectorAll('[data-cu]').forEach(el=>{
+  const to=+el.dataset.cu,from=+el.dataset.from,key=el.dataset.key,k=el.dataset.k;
+  const f=v=>k==='m'?fmt(v):Math.round(v).toLocaleString('pt-BR');
+  if(RM||!key||cuDone.has(key)||from===to||!isFinite(from)){el.textContent=f(to);return}
+  cuDone.add(key);const t0=performance.now(),dur=900;
+  const step=t=>{const x=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-x,3);el.textContent=f(from+(to-from)*e);if(x<1&&el.isConnected)requestAnimationFrame(step)};
+  el.textContent=f(from);requestAnimationFrame(step);
+ });
+}
 function render(){
  uid=0;
  const themeClub=S?S.club:null;
  applyTheme(themeClub!=null&&UI.tab==='jogar'?themeFor(themeClub):DEFAULT_THEME);
  document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===UI.tab));
  $('cur-pick').value=CURR;
+ $('b-sound').setAttribute('aria-pressed',SFX.on);
  const app=$('app');
  if(UI.tab==='conq')app.innerHTML=viewAch();
  else if(UI.tab==='guia')app.innerHTML=viewGuide();
@@ -1215,6 +1334,7 @@ function render(){
  else if(UI.screen==='create')app.innerHTML=viewCreate();
  else app.innerHTML=viewHome();
  showCeleb();
+ countUps();
  while(pendingToasts.length)toast(pendingToasts.shift());
 }
 let toastT;
@@ -1234,33 +1354,12 @@ function showCeleb(){
  ov=document.createElement('div');ov.className='celeb';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Comemoração de título');
  const conf=Array.from({length:46},(_,i)=>`<i class="conf" style="left:${R()*100}%;background:${[c.c1,c.c2,'#ffd23f','#ffffff'][i%4]};animation-duration:${2.2+R()*2.4}s;animation-delay:${R()*1.4}s;transform:rotate(${R()*360}deg)"></i>`).join('');
  ov.innerHTML=`${conf}<div class="box"><svg class="lift" viewBox="0 0 240 300" aria-hidden="true">
-  <defs><clipPath id="lift-b"><path d="M93 168Q120 158 147 168L150 196L146 232H94L90 196Z"/></clipPath>
-  <linearGradient id="lift-g" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".3"/><stop offset=".45" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient>
-  <linearGradient id="lift-sk" x1="0" x2="1"><stop offset="0" stop-color="${mix(SK,'#000000',.18)}"/><stop offset=".5" stop-color="${SK}"/><stop offset="1" stop-color="${mix(SK,'#000000',.22)}"/></linearGradient></defs>
-  <ellipse cx="120" cy="294" rx="70" ry="7" fill="rgba(0,0,0,.35)"/>
-  <!-- pernas -->
-  <path d="M108 252L106 270M132 252L134 270" stroke="url(#lift-sk)" stroke-width="13" stroke-linecap="round"/>
-  <path d="M106 270L104 288M134 270L136 288" stroke="${SOCK}" stroke-width="12" stroke-linecap="round"/>
-  <path d="M100.5 273h11M128.5 273h11" stroke="${SOCK2}" stroke-width="3"/>
-  <path d="M95 292q2-7 10-6l6 3q1 4-2 5H97q-3 0-2-2zM145 292q-2-7-10-6l-6 3q-1 4 2 5h12q3 0 2-2z" fill="#151515"/><path d="M97 293h13M143 293h-13" stroke="${KIT.c1}" stroke-width="1.4"/>
-  <!-- calção -->
-  <path d="M94 228H146L150 258Q136 261 124 258L120 246L116 258Q104 261 90 258Z" fill="${SHORT}" stroke="rgba(0,0,0,.25)"/><path d="M92 254Q104 257 116 255M124 255Q136 257 148 254" stroke="${SOCK2}" stroke-width="2" fill="none"/>
-  <!-- braços e taça -->
-  <g class="arms"><path d="M97 174L101 134M143 174L139 134" stroke="url(#lift-sk)" stroke-width="12" stroke-linecap="round"/><path d="M101 134L108 104M139 134L132 104" stroke="${SK}" stroke-width="11" stroke-linecap="round"/>
-   <path d="M97 176L99 154M143 176L141 154" stroke="${KIT.c1}" stroke-width="16" stroke-linecap="round"/>   <path d="M91 155h16M133 155h16" stroke="${TRIM}" stroke-width="3" stroke-linecap="round"/>
-   ${trophySvg(main.k)}<circle cx="108.5" cy="100" r="6.5" fill="${SK}"/><circle cx="131.5" cy="100" r="6.5" fill="${SK}"/></g>
-  <!-- tronco -->
-  <g clip-path="url(#lift-b)"><rect x="80" y="150" width="80" height="90" fill="${KIT.c1}"/><g transform="translate(78 156) scale(.72 .66)">${kitPats(KIT)}</g><path d="M108 168v64M132 168v64" stroke="rgba(0,0,0,.08)" stroke-width="2"/><rect x="80" y="150" width="80" height="90" fill="url(#lift-g)"/></g>
-  <path d="M93 168Q120 158 147 168L150 196L146 232H94L90 196Z" fill="none" stroke="rgba(0,0,0,.3)"/>
-  <path d="M94 228H146" stroke="${TRIM}" stroke-width="3"/>
-  <path d="M110 162Q120 172 130 162" fill="${mix(SK,'#000000',.12)}" stroke="${TRIM}" stroke-width="3.5" stroke-linejoin="round"/>
-  ${main.nat?'':`<g transform="translate(97 178)">${crest(S.club,13)}</g>`}<text x="135" y="196" text-anchor="middle" font-family="Anton,Impact" font-size="17" fill="${contrast(KIT.c2,KIT.c1)>2.2?KIT.c2:inkOn(KIT.c1)}" stroke="rgba(0,0,0,.35)" stroke-width=".6" paint-order="stroke">${S.p.num}</text>
-  <rect x="114" y="150" width="12" height="13" fill="${mix(SK,'#000000',.2)}"/>
-  <g transform="translate(78 102) scale(.84)">${head(look(),1).replace(/<rect x="44" y="56" width="12" height="16"[^>]*\/>/,'')}</g></svg>
+  ${playerFig({pose:'lift',look:look(),kit:KIT,skin:SK,num:S.p.num,trophy:trophySvg(main.k),crestId:main.nat?null:S.club,short:SHORT,sock:SOCK})}</svg>
   <h2>CAMPEÃO!</h2><p><b>${esc(batch.map(b=>b.n).join(' · '))}</b><br><span class="mute">${y} · ${main.nat?'pela seleção':esc(c.n)}</span></p>
   <button class="btn" id="b-celeb" style="max-width:280px">Comemorar!</button></div>`;
  document.body.appendChild(ov);
  setTimeout(()=>$('b-celeb')?.focus(),50);
+ sfx('fanfare');buzz([100,60,100,60,280]);
 }
 
 function showConv(){
@@ -1273,7 +1372,9 @@ function showConv(){
  <div class="letter"><b>Seleção ${esc(deIn(S.nat))}</b><br>Prezado(a) ${esc(S.p.name)}, você está convocado para defender o seu país. Apresente-se na concentração.<br><small style="color:#555">${S.year} · primeira convocação, aos ${S.age} anos</small></div>
  <button class="btn" id="b-celeb" style="max-width:280px">Vestir a camisa</button></div>`;
  document.body.appendChild(ov);setTimeout(()=>$('b-celeb')?.focus(),50);
+ sfx('fanfare');buzz([80,50,80,50,200]);
 }
+function homeLook(){const h=ls.get('craque_hist',[]).find(x=>x&&x.look);return safeLook(h&&h.look)||{skin:3,eyes:0,hair:'curto',hc:0,beard:'nenhuma'}}
 function stadium(){
  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
  const crowd=[];const cols=['#ffd23f','#ff5d5d','#4ea1ff','#ffffff','#6be39a','#c86bff'];
@@ -1293,14 +1394,8 @@ function stadium(){
  ${[0,1,2,3,4].map(i=>`<path d="M${60+i*104} 178H${112+i*104}L${(112+i*104-320)*1.75+320} 360H${(60+i*104-320)*1.75+320}Z" fill="#fff" opacity=".035"/>`).join('')}
  <path d="M60 178H580L700 360H-60Z" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2.5"/><path d="M5 270H635" stroke="rgba(255,255,255,.45)" stroke-width="2.5"/><ellipse cx="320" cy="270" rx="95" ry="26" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="2.5"/>
  <g transform="translate(320 178)"><path d="M-38 0V-28H38V0" fill="none" stroke="#fff" stroke-width="3"/><path d="M-38-28L-30-34H30L38-28M-30-34V-6M30-34V-6" stroke="rgba(255,255,255,.5)" stroke-width="1.5" fill="none"/><path d="M-30 -32V-2" stroke="rgba(255,255,255,.18)"/><path d="M-22 -32V-2" stroke="rgba(255,255,255,.18)"/><path d="M-14 -32V-2" stroke="rgba(255,255,255,.18)"/><path d="M-6 -32V-2" stroke="rgba(255,255,255,.18)"/><path d="M2 -32V-2" stroke="rgba(255,255,255,.18)"/><path d="M10 -32V-2" stroke="rgba(255,255,255,.18)"/><path d="M18 -32V-2" stroke="rgba(255,255,255,.18)"/><path d="M26 -32V-2" stroke="rgba(255,255,255,.18)"/></g>
- <g transform="translate(372 140) scale(1.35)"><ellipse cx="22" cy="118" rx="30" ry="6" fill="rgba(0,0,0,.4)"/>
-  <path d="M10 66L-6 100L-2 112M30 66L50 92L66 86" stroke="#e9b48a" stroke-width="10" stroke-linecap="round" fill="none"/>
-  <path d="M-6 100l-2 12M50 92l16-6" stroke="#ffd23f" stroke-width="10" stroke-linecap="round"/><path d="M-10 114h12M64 82l6 6" stroke="#111" stroke-width="7" stroke-linecap="round"/>
-  <path d="M4 54h32l-2 18H6z" fill="#0d1830"/>
-  <path d="M2 18Q20 10 38 18L42 56H-2Z" fill="#ffd23f"/><text x="20" y="45" text-anchor="middle" font-family="Anton,Impact" font-size="18" fill="#0d1830">10</text>
-  <path d="M2 20L-16 40M38 20L56 6" stroke="#e9b48a" stroke-width="8" stroke-linecap="round"/><path d="M2 20l-7 8M38 20l7-6" stroke="#ffd23f" stroke-width="10" stroke-linecap="round"/>
-  <circle cx="20" cy="2" r="10" fill="#e9b48a"/><path d="M10 0Q20-14 30 0Q24-4 20-4Q14-4 10 0Z" fill="#16100d"/></g>
- <g class="hball"><circle cx="476" cy="270" r="11" fill="#fff" stroke="#111" stroke-width="1.5"/><path d="M471 266l5 3 5-3M476 269v6" stroke="#111" stroke-width="1.6" fill="none"/></g>
+ <g transform="translate(330 108) scale(.72)">${playerFig({pose:'kick',look:homeLook(),kit:{c1:'#ffd23f',c2:'#0b6b3a',c3:'#1d3f9e',p:'solid',n:'Craque'},skin:SKINS[homeLook().skin],num:10,short:'#1d3f9e',sock:'#ffffff'})}</g>
+ <g class="hball"><circle cx="470" cy="300" r="10" fill="#fff" stroke="#111" stroke-width="1.5"/><path d="M465 296l5 3 5-3M470 299v6" stroke="#111" stroke-width="1.6" fill="none"/></g>
  </svg>`;
 }
 function installCard(){
@@ -1344,8 +1439,9 @@ function pitchMini(f){const sd=f.pos==='LAT'&&f.side==='C'?'D':f.side;const y={A
  return `<svg viewBox="0 0 80 70" width="96" aria-hidden="true"><rect width="80" height="70" rx="6" fill="#2f8f4e"/><path d="M4 4h72v62H4zM4 35h72M28 66V56h24v10M28 4v10h24V4" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1.4"/><circle cx="40" cy="35" r="7" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1.4"/><circle cx="${x}" cy="${y}" r="6" fill="var(--acc)" stroke="#111" stroke-width="1.5"/></svg>`}
 function viewCreate(){
  const f=UI.form;
- const clubs=CLUBS.filter(c=>c.co===f.country).sort((a,b)=>a.r-b.r);
- if(!clubs.find(c=>c.id===f.club))f.club=clubs[Math.min(2,clubs.length-1)].id;
+ const byR=CLUBS.filter(c=>c.co===f.country).sort((a,b)=>a.r-b.r);
+ if(!byR.find(c=>c.id===f.club))f.club=byR[Math.min(2,byR.length-1)].id;
+ const clubs=byR.slice().sort((a,b)=>a.n.localeCompare(b.n,'pt-BR',{sensitivity:'base'}));
  return `<div class="card"><h2 style="font-size:28px;margin-bottom:6px">Novo jogador</h2><p class="mute" style="margin:0">Você começa com 16 anos, na base do clube escolhido.</p>
  <label>Modo de jogo</label><div class="seg">${Object.entries(MODES).map(([k,m])=>`<button type="button" data-mode="${k}" aria-pressed="${f.mode===k}">${m.n}<small>${m.d}</small></button>`).join('')}</div>
  <div class="row"><div style="flex:2 1 200px"><label for="f-name">Nome na camisa</label><input id="f-name" maxlength="20" value="${esc(f.name)}" placeholder="Ex.: Mothê"></div><div><label for="f-num">Número</label><input id="f-num" type="number" min="1" max="99" value="${f.num}"></div></div>
@@ -1378,13 +1474,14 @@ function viewTable(){
 
 function delta(now,prev,fmtf){if(prev==null)return'';const d=now-prev;if(Math.abs(d)<(fmtf?1:0.5))return'';return `<em class="dl ${d>0?'up':'dn'}">${d>0?'▲':'▼'} ${fmtf?fmtf(Math.abs(d)):Math.round(Math.abs(d))}</em>`}
 const s10=v=>`<div class="s10">${Array.from({length:10},(_,i)=>`<i class="${v>=i*10+5?'on':''}"></i>`).join('')}</div>`;
+const cu=(to,from,id,k)=>from==null?'':`data-cu="${to}" data-from="${from}" data-key="${id}-${S.year}-${S.seasons.length}"${k?` data-k="${k}"`:''}`;
 function kpis(){
  const P=S.prev||{},v=value(),f=(S.ovr-40)/59,C=2*Math.PI*44;
- return `<div class="kp"><div class="ring"><svg viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="44" fill="rgba(0,0,0,.25)" stroke="rgba(255,255,255,.1)" stroke-width="8"/><circle cx="52" cy="52" r="44" fill="none" stroke="var(--acc)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(C*f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 52 52)"/></svg><div class="rv"><b>${S.ovr}</b><span>Geral</span></div>${delta(S.ovr,P.ovr)}</div>
- <div class="kgrid"><div class="k"><span>Valor ${P.val!=null&&Math.abs(v-P.val)/Math.max(P.val,1)>.02?`<em class="dl ${v>P.val?'up':'dn'}">${v>P.val?'▲':'▼'} ${Math.round(Math.abs(v-P.val)/Math.max(P.val,1)*100)}%</em>`:''}</span><b>${fmt(v)}</b></div>
- <div class="k"><span>Salário mensal ${delta(S.sal,P.sal,x=>Math.round(x/Math.max(P.sal,1)*100)+'%')}</span><b>${fmt(S.sal)}</b></div>
- <div class="k"><span>Moral ${delta(S.men,P.men)}</span><b>${Math.round(S.men)}</b>${s10(S.men)}</div>
- <div class="k"><span>Fama ${delta(S.fame,P.fame)}</span><b>${Math.round(S.fame)}</b>${s10(S.fame)}</div>
+ return `<div class="kp"><div class="ring"><svg viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="44" fill="rgba(0,0,0,.25)" stroke="rgba(255,255,255,.1)" stroke-width="8"/><circle cx="52" cy="52" r="44" fill="none" stroke="var(--acc)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(C*f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 52 52)"/></svg><div class="rv"><b ${cu(S.ovr,P.ovr,'o')}>${S.ovr}</b><span>Geral</span></div>${delta(S.ovr,P.ovr)}</div>
+ <div class="kgrid"><div class="k"><span>Valor ${P.val!=null&&Math.abs(v-P.val)/Math.max(P.val,1)>.02?`<em class="dl ${v>P.val?'up':'dn'}">${v>P.val?'▲':'▼'} ${Math.round(Math.abs(v-P.val)/Math.max(P.val,1)*100)}%</em>`:''}</span><b ${cu(v,P.val,'v','m')}>${fmt(v)}</b></div>
+ <div class="k"><span>Salário mensal ${delta(S.sal,P.sal,x=>Math.round(x/Math.max(P.sal,1)*100)+'%')}</span><b ${cu(S.sal,P.sal,'s','m')}>${fmt(S.sal)}</b></div>
+ <div class="k"><span>Moral ${delta(S.men,P.men)}</span><b ${cu(Math.round(S.men),P.men!=null?Math.round(P.men):null,'mo')}>${Math.round(S.men)}</b>${s10(S.men)}</div>
+ <div class="k"><span>Fama ${delta(S.fame,P.fame)}</span><b ${cu(Math.round(S.fame),P.fame!=null?Math.round(P.fame):null,'fa')}>${Math.round(S.fame)}</b>${s10(S.fame)}</div>
  <div class="k" style="grid-column:1/-1"><span>Relação com o elenco ${delta(S.team??60,P.team)}</span><b>${Math.round(S.team??60)}<small>${(S.team??60)>=75?' · querido no vestiário':(S.team??60)<40?' · clima pesado':' · ambiente normal'}</small></b>${s10(S.team??60)}</div></div></div>`;
 }
 function viewCareer(){
@@ -1454,7 +1551,7 @@ function viewMini(P){
   const msg=!done?'':gk?(P.saved?'DEFENDEU! Você é o herói.':P.miss?'Ele mandou pra fora! Sorte de campeão.':'Ele bateu no outro canto. Gol do rival.'):(P.saved?'O goleiro adivinhou e defendeu.':P.miss?'Por cima! A bola subiu demais.':'GOOOL! Bola no fundo da rede.');
   const kc=gk?club(S.club).c1:'#ff6b6b';
   return `<div class="card mini ev"><span class="${tag}">Minijogo · pênalti decisivo</span><h3>${esc(P.t.n)}</h3><p>${esc(intro)}</p>
-  <svg class="goal" viewBox="0 0 320 200" role="group" aria-label="Gol dividido em seis cantos">
+  <svg class="goal ${done&&!RM?(P.saved?'shake':(!P.miss?'cheer':'')):''}" viewBox="0 0 320 200" role="group" aria-label="Gol dividido em seis cantos">
    <rect width="320" height="200" fill="#0d3b26"/><rect y="150" width="320" height="50" fill="#0f432c"/><path d="M0 190h320" stroke="#e8f2ea" stroke-width="3" opacity=".6"/>
    <rect x="20" y="14" width="280" height="122" fill="#0a2619"/>
    ${Array.from({length:14},(_,i)=>`<path d="M${20+i*20} 14v122" stroke="#fff" opacity=".12"/>`).join('')}${Array.from({length:6},(_,i)=>`<path d="M20 ${14+i*20}h280" stroke="#fff" opacity=".12"/>`).join('')}
@@ -1492,7 +1589,7 @@ function viewEnd(){
  const heads=S.seasons.filter(x=>x.news&&x.news.tone==='top').slice(-3).reverse();
  const me=ls.get('craque_nick','');
  return `<div class="card endhero"><div class="top">${clubAvatar(S.club,120)}<div><span class="tag">Fim de carreira</span><h2>${esc(S.p.name)}</h2><div class="hero sub" style="display:block;color:var(--mute)">${esc(roleOf(S.p))} · ${co(S.p.country).n} · ${S.seasons.length} temporadas</div><div class="ribbon">${esc(e.v)}</div></div></div>
- <div class="pts"><b>${e.pts}</b><span>pontos de lenda · ${esc(e.reason)}</span></div></div>
+ <div class="pts"><b data-cu="${e.pts}" data-from="0" data-key="end-pts-${esc(S.p.name)}-${S.year}">${e.pts}</b><span>pontos de lenda · ${esc(e.reason)}</span></div></div>
 
  <div class="card"><h3 class="sectt">Números da carreira</h3><div class="nums">
   <div><b>${t.apps+t.caps}</b><span>Jogos</span></div><div><b>${gk?t.cs:t.goals+t.ng}</b><span>${gk?'Jogos sem sofrer gol':'Gols'}</span></div><div><b>${t.ast}</b><span>Assistências</span></div>
@@ -1509,7 +1606,8 @@ function viewEnd(){
 
  <div class="card"><h3 class="sectt">Enviar para o ranking</h3><p class="mute" style="margin:0 0 6px">Seu apelido aparece para os amigos que abrirem o jogo. Fica salva só a sua melhor carreira.</p>
  <div class="row"><input id="f-nick" maxlength="18" placeholder="Seu apelido" value="${esc(me)}" style="flex:2 1 180px"><button class="btn" id="b-send" style="flex:1 1 120px">Enviar</button></div><p id="send-msg" class="mute" style="margin:8px 0 0;font-size:14px"></p></div>
- <div class="row"><button class="btn ghost" id="b-copy">Copiar resumo</button><button class="btn" id="b-again">Nova carreira</button></div>`;
+ <button class="btn" id="b-card" style="margin-bottom:10px;font-size:18px;min-height:52px">Compartilhar card da carreira</button>
+ <div class="row"><button class="btn ghost" id="b-copy">Copiar resumo</button><button class="btn ghost" id="b-again">Nova carreira</button></div>`;
 }
 
 function viewGuide(){
@@ -1605,6 +1703,65 @@ async function sendRank(){
  }catch(e){msg.textContent='Não deu para enviar. Peça ao dono do jogo permissão para interagir com a página.'}
 }
 
+/* ============ CARD DA CARREIRA (IMAGEM) ============ */
+function cardSVG(){
+ const c=club(S.club),t=S.tot,gk=S.p.pos==='GOL',e=S.end;
+ const base=lum(c.c1)<.55?c.c1:(lum(c.c2)<.55?c.c2:'#1d2a44');
+ const F="font-family=\"'Arial Black',Impact,'Helvetica Neue',Arial,sans-serif\" font-weight=\"900\"";
+ const f2="font-family=\"Arial,'Helvetica Neue',sans-serif\"";
+ const grp={};S.titles.forEach(x=>{grp[x.k]=grp[x.k]||{k:x.k,q:0};grp[x.k].q++});
+ const bolas=S.awards.filter(a=>a.n==='Bola de Ouro').length;if(bolas)grp.bola={k:'bola',q:bolas};
+ const order=['mundo','bola','cont','natcont','cont2','liga','copa','liga2','estadual','base'];
+ const tro=Object.values(grp).sort((a,b)=>order.indexOf(a.k)-order.indexOf(b.k)).slice(0,6);
+ const clubs=[];S.seasons.forEach(se=>{if(!clubs.includes(se.club))clubs.push(se.club)});
+ const cl6=clubs.slice(-7);
+ const vc=VCOL[e.v]||'#ffd23f';
+ const stats=[[t.apps+t.caps,'JOGOS'],[gk?t.cs:t.goals+t.ng,gk?'SEM SOFRER GOL':'GOLS'],[t.ast,'ASSISTÊNCIAS'],[S.titles.length,'TÍTULOS'],[S.peak,'GERAL MÁXIMO'],[t.caps,'JOGOS NA SELEÇÃO']];
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350">
+ <defs><linearGradient id="cbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mix(base,'#000000',.35)}"/><stop offset="1" stop-color="${mix(base,'#000000',.82)}"/></linearGradient></defs>
+ <rect width="1080" height="1350" fill="url(#cbg)"/>${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${i*135}" width="68" height="1350" fill="#fff" opacity=".03"/>`).join('')}
+ <rect x="40" y="40" width="1000" height="1270" rx="40" fill="none" stroke="${vc}" stroke-width="6" opacity=".9"/>
+ <text x="540" y="128" text-anchor="middle" ${F} font-size="64" fill="#fff" letter-spacing="6">CRAQUE</text>
+ <text x="540" y="168" text-anchor="middle" ${f2} font-weight="700" font-size="24" fill="#ffd23f" letter-spacing="8">DE PROMESSA A LENDA</text>
+ <g transform="translate(380 200)">${avatar(look(),c,320,S.p.num,S.club)}</g>
+ <text x="540" y="600" text-anchor="middle" ${F} font-size="78" fill="#fff">${esc(S.p.name.toUpperCase())}</text>
+ <text x="540" y="648" text-anchor="middle" ${f2} font-size="30" fill="#dfe6ea">${esc(roleOf(S.p))} · ${esc(co(S.p.country).n)} · ${S.seasons.length} temporadas</text>
+ <rect x="${540-Math.max(220,e.v.length*19)}" y="676" width="${Math.max(440,e.v.length*38)}" height="78" rx="14" fill="${vc}"/>
+ <text x="540" y="733" text-anchor="middle" ${F} font-size="44" fill="#111">${esc(e.v.toUpperCase())}</text>
+ <text x="540" y="842" text-anchor="middle" ${F} font-size="96" fill="#fff">${e.pts.toLocaleString('pt-BR')}</text>
+ <text x="540" y="884" text-anchor="middle" ${f2} font-weight="700" font-size="26" fill="#ffd23f" letter-spacing="6">PONTOS DE LENDA</text>
+ ${stats.map((x,i)=>{const cx=220+(i%3)*320,cy=960+Math.floor(i/3)*120;return `<rect x="${cx-140}" y="${cy-62}" width="280" height="104" rx="16" fill="rgba(0,0,0,.28)"/><text x="${cx}" y="${cy}" text-anchor="middle" ${F} font-size="50" fill="#fff">${(+x[0]||0).toLocaleString('pt-BR')}</text><text x="${cx}" y="${cy+30}" text-anchor="middle" ${f2} font-weight="700" font-size="19" fill="#c9d6cf" letter-spacing="2">${x[1]}</text>`}).join('')}
+ ${tro.length?tro.map((x,i)=>{const n=tro.length,cx=540+(i-(n-1)/2)*150;return `<svg x="${cx-40}" y="1128" width="80" height="96" viewBox="0 0 100 120">${trophyArt(x.k).replace(/class="shine"/g,'opacity=".5"')}</svg><text x="${cx}" y="1252" text-anchor="middle" ${F} font-size="30" fill="#ffd23f">${x.q}×</text>`}).join(''):`<text x="540" y="1220" text-anchor="middle" ${f2} font-size="30" fill="#c9d6cf">Sem títulos, mas com muita história</text>`}
+ <text x="540" y="1292" text-anchor="middle" ${f2} font-weight="700" font-size="24" fill="#fff" opacity=".85">craquelenda.github.io</text>
+ </svg>`;
+}
+async function makeCard(){
+ const svg=cardSVG();
+ const img=new Image();img.decoding='async';
+ const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+ await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url});
+ const cv=document.createElement('canvas');cv.width=1080;cv.height=1350;
+ cv.getContext('2d').drawImage(img,0,0,1080,1350);
+ return await new Promise(r=>cv.toBlob(r,'image/png'));
+}
+async function openCard(){
+ let ov=document.createElement('div');ov.className='shareov';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Card da carreira');
+ ov.innerHTML='<div class="box"><p class="mute" style="margin:6px 0">Gerando o card…</p></div>';document.body.appendChild(ov);
+ try{
+  const blob=await makeCard();if(!blob)throw 0;
+  const name=('craque-'+S.p.name.replace(/[^\w]+/g,'-')+'.png').toLowerCase();
+  const file=new File([blob],name,{type:'image/png'});
+  const href=URL.createObjectURL(blob);
+  const canShare=!!(navigator.canShare&&navigator.canShare({files:[file]}));
+  ov.innerHTML=`<div class="box"><img src="${href}" alt="Card da carreira de ${esc(S.p.name)}">
+   ${canShare?'<button class="btn" id="b-card-share">Compartilhar imagem</button>':''}
+   ${SITE?`<a class="btn ghost" id="b-card-dl" href="${href}" download="${esc(name)}" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:8px">Baixar imagem</a>`:''}
+   <p class="mute" style="font-size:14px;margin:10px 0 0">${canShare?'Ou toque e segure':'Toque e segure'} na imagem para salvar e postar no Status, no Instagram ou onde quiser.</p>
+   <button class="btn ghost" id="b-card-close" style="margin-top:10px">Fechar</button></div>`;
+  ov._file=file;sfx('good');
+ }catch(err){ov.innerHTML='<div class="box"><p>Não foi possível gerar a imagem neste aparelho.</p><button class="btn ghost" id="b-card-close">Fechar</button></div>'}
+}
+
 /* ============ SALVAR PROGRESSO ============ */
 let CLOUD={on:ls.get('craque_cloud',false),msg:'',t:null};
 function packAll(){return{v:4,S:S&&!S.ended?S:ls.get('craque_save2',null),ACH,H:ls.get('craque_hist',[]),cur:CURR,at:Date.now()}}
@@ -1650,13 +1807,15 @@ document.addEventListener('click',e=>{
  if(b.dataset.z!==undefined){if(S?.pending?.phase==='choose')penShoot(+b.dataset.z);return}
  if(b.dataset.r!==undefined){if(S?.pending?.phase==='choose')refChoose(+b.dataset.r);return}
  if(b.dataset.c!==undefined){choose(+b.dataset.c);return}
+ if(b.id!=='b-sound'&&!b.dataset.z)sfx('tap');
  switch(b.id){
   case 'b-new':S=null;save();UI.screen='create';render();break;
   case 'b-cont':S=ls.get('craque_save2',null);render();break;
   case 'b-rand':readForm();UI.form.look={skin:Math.floor(R()*SKINS.length),eyes:Math.floor(R()*EYES.length),hair:pick(Object.keys(HAIRS)),hc:Math.floor(R()*HAIRC.length),beard:pick(Object.keys(BEARDS))};render();break;
   case 'b-back':readForm();UI.screen='home';render();break;
   case 'b-start':readForm();newCareer(UI.form);save();render();window.scrollTo({top:0});break;
-  case 'b-adv':advance();break;
+  case 'b-adv':sfx('whistle');buzz(25);advance();break;
+  case 'b-sound':SFX.on=!SFX.on;try{localStorage.setItem('craque_sound',SFX.on?'1':'0')}catch(e){};b.setAttribute('aria-pressed',SFX.on);if(SFX.on){sfx('good');buzz(30)}toast(SFX.on?'Som e vibração ligados':'Som e vibração desligados');break;
   case 'b-aftermini':afterMini();break;
   case 'b-celeb':{const f=S.celeb[0];S.celeb=f.k==='conv'?S.celeb.slice(1):S.celeb.filter(c=>c.y!==f.y||c.k==='conv');document.querySelector('.celeb')?.remove();save();showCeleb();break}
   case 'b-quit':S=null;save();UI.screen='home';render();break;
@@ -1664,6 +1823,9 @@ document.addEventListener('click',e=>{
   case 'b-install':if(installEvt){installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;render()})}break;
   case 'b-pix':UI.pix=1;render();setTimeout(()=>$('pix-key')?.scrollIntoView({behavior:'smooth',block:'center'}),50);break;
   case 'b-pix-copy':navigator.clipboard?.writeText(PIX).then(()=>toast('Chave Pix copiada! Obrigado pelo apoio.'),()=>toast('Não deu para copiar. Selecione a chave e copie manualmente.'));break;
+  case 'b-card':openCard();break;
+  case 'b-card-close':{const ov=document.querySelector('.shareov');if(ov){const im=ov.querySelector('img');if(im)URL.revokeObjectURL(im.src);ov.remove()}break}
+  case 'b-card-share':{const ov=document.querySelector('.shareov');if(ov&&ov._file)navigator.share({files:[ov._file],title:'Minha carreira no Craque',text:`${S.p.name}: ${S.end.v} com ${S.end.pts} pontos de lenda. Jogue também: https://craquelenda.github.io/`}).catch(()=>{});break}
   case 'b-send':sendRank();break;
   case 'b-cloud-save':CLOUD.msg='Salvando…';showCloud();cloudPush();break;
   case 'b-cloud-load':CLOUD.msg='Carregando…';showCloud();cloudPull();break;
