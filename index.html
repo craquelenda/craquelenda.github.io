@@ -956,8 +956,8 @@ function processContests(){
   if(t.k==='mundo'&&!t.adj){t.adj=1;t.p=cl(t.p*(1+(cur.wcb||0))+(cur.wcMin||0)*.03,0,.55)}
   const reach=t.reach??Math.min(.92,t.p*1.8+.04);
   if(R()<reach){
-   const eligible=!cur.miniUsed&&(t.nat||cur.sh>.35)&&S.age>=17;
-   const chance=t.k==='mundo'?.85:t.decisive?.8:t.big?.55:.28;
+   const eligible=(t.k==='mundo'||!cur.miniUsed)&&(t.nat||cur.sh>.35)&&S.age>=17;
+   const chance=t.k==='mundo'?1:t.decisive?.8:t.big?.55:.28;
    if(eligible&&(t.p<1)&&R()<chance){
     cur.miniUsed=true;
     S.pending={type:'mini',g:R()<.5?'pen':'ref',t:{n:t.n,k:t.k,big:t.big,nat:t.nat,decisive:t.decisive},phase:'choose',
@@ -1316,12 +1316,35 @@ window.claude?.hot?.snapshot?.(()=>({S,UI}));
 
 /* ============ DESENHOS ============ */
 let uid=0;
+// escudos originais: cada clube recebe uma combinação própria de formato, símbolo e arranjo
+const CREST_SH=['M4 4h32v18c0 12-8 19-16 22C12 41 4 34 4 22z','M20 3a19 19 0 1 0 .01 0z','M3 3h34v22Q37 43 20 43Q3 43 3 25z','M3 7Q11.5 2 20 6.5Q28.5 2 37 7V24Q36 37 20 44Q4 37 3 24Z','M20 2L38 12V30L20 44L2 30V12Z','M20 2L38 23L20 44L2 23Z','M8 3h24l5 5v15c0 10-7 17-17 21C10 40 3 33 3 23V8z','M20 2C31 2 38 10 38 23S31 44 20 44 2 36 2 23 9 2 20 2Z'];
+const CREST_EM={
+ estrela:c=>`<path d="M0-7l2 4.6 5 .5-3.8 3.3 1.1 4.9L0 2.8-4.3 5.3l1.1-4.9L-7-2.9l5-.5z" fill="${c}"/>`,
+ bola:c=>`<circle r="6.6" fill="#fff" stroke="${c}" stroke-width="1"/><path d="M0-2.6l2.5 1.8-1 2.9h-3l-1-2.9z" fill="#222"/><path d="M0-2.6V-6.4M2.5-.8l3.6-1.2M1.5 2.1l2.3 3.2M-1.5 2.1l-2.3 3.2M-2.5-.8l-3.6-1.2" stroke="#222" stroke-width=".8"/>`,
+ coroa:c=>`<path d="M-7.5 5h15l1.4-9.5-4.6 4-4.3-6.5-4.3 6.5-4.6-4z" fill="${c}"/><rect x="-7.5" y="5.6" width="15" height="2" fill="${c}"/>`,
+ torre:c=>`<path d="M-5.5 7.5V-2H-7.5V-7.5h3v2h2.2v-2h4.6v2h2.2v-2h3V-2h-2v9.5z" fill="${c}"/><path d="M-1.6 7.5v-4a1.6 1.6 0 0 1 3.2 0v4z" fill="rgba(0,0,0,.45)"/>`,
+ louro:c=>`<g fill="none" stroke="${c}" stroke-width="1.4" stroke-linecap="round"><path d="M-2 7Q-8.5 2-6 -6.5M2 7Q8.5 2 6-6.5"/></g><g fill="${c}">${[[-6.6,3,-40],[-7.4,-.8,-15],[-6.6,-4.4,15],[6.6,3,40],[7.4,-.8,15],[6.6,-4.4,-15]].map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="1.1" ry="2.2" transform="rotate(${r} ${x} ${y})"/>`).join('')}</g><circle r="2.2" fill="${c}"/>`,
+ raio:c=>`<path d="M2.2-8.5L-5.5 1.2h4.4L-3.2 8.5 5.5-1.6H1z" fill="${c}"/>`,
+ ondas:c=>`<path d="M-7-3q1.75-2 3.5 0t3.5 0 3.5 0 3.5 0M-7 1q1.75-2 3.5 0t3.5 0 3.5 0 3.5 0M-7 5q1.75-2 3.5 0t3.5 0 3.5 0 3.5 0" stroke="${c}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`,
+ ancora:c=>`<g fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round"><circle cy="-5.6" r="1.6"/><path d="M0-4v11.5M-3.6-1.6h7.2M-6.5 3.5Q-6 7.5 0 7.5T6.5 3.5"/></g>`
+};
+const CREST_EMK=Object.keys(CREST_EM);
+function crestKey(c){let h=2166136261;for(const ch of (c.n+'|'+c.s))h=Math.imul(h^ch.charCodeAt(0),16777619)>>>0;return h}
 function crest(cid,size=28){
- const c=club(cid),id='cr'+(uid++);
- const ink=inkOn(lum(c.c1)>.6?c.c2:c.c1);
+ const c=club(cid),id='cr'+(uid++),h=crestKey(c);
  const fill=lum(c.c1)>.85?c.c2:c.c1, alt=fill===c.c1?c.c2:c.c1;
- const pat={vstripes:`<path d="M12 0v50M20 0v50M28 0v50" stroke="${alt}" stroke-width="4"/>`,hoops:`<path d="M0 18h40M0 30h40" stroke="${alt}" stroke-width="5"/>`,sash:`<path d="M0 6L40 44" stroke="${alt}" stroke-width="8"/>`,halves:`<rect x="20" width="20" height="50" fill="${alt}"/>`,band:`<rect x="16" width="8" height="50" fill="${alt}"/>`,hband:`<rect y="20" width="40" height="9" fill="${alt}"/>`,chevron:`<path d="M2 6l18 22 18-22" stroke="${alt}" stroke-width="6" fill="none"/>`}[c.p]||'';
- return `<svg width="${size}" height="${Math.round(size*1.15)}" viewBox="0 0 40 46" aria-hidden="true"><defs><clipPath id="${id}"><path d="M4 4h32v18c0 12-8 19-16 22C12 41 4 34 4 22z"/></clipPath></defs><g clip-path="url(#${id})"><rect width="40" height="46" fill="${fill}"/>${pat}<rect x="0" y="8" width="40" height="13" fill="rgba(0,0,0,.35)"/></g><path d="M4 4h32v18c0 12-8 19-16 22C12 41 4 34 4 22z" fill="none" stroke="${c.c3===fill?alt:c.c3}" stroke-width="2.5"/><text x="20" y="18.5" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="700" font-size="${c.s.length>3?7:9}" fill="#fff">${esc(c.s)}</text></svg>`;
+ const ink=inkOn(fill),rim=c.c3===fill?alt:c.c3;
+ const si=h%CREST_SH.length,sh=CREST_SH[si],em=CREST_EM[CREST_EMK[(h>>>4)%CREST_EMK.length]],lay=(h>>>9)%3;
+ const pat={vstripes:`<path d="M12 0v50M20 0v50M28 0v50" stroke="${alt}" stroke-width="4"/>`,hoops:`<path d="M0 18h40M0 30h40" stroke="${alt}" stroke-width="5"/>`,sash:`<path d="M0 6L40 44" stroke="${alt}" stroke-width="8"/>`,halves:`<rect x="20" width="20" height="50" fill="${alt}"/>`,band:`<rect x="16" width="8" height="50" fill="${alt}"/>`,hband:`<rect y="20" width="40" height="9" fill="${alt}"/>`,chevron:`<path d="M2 6l18 22 18-22" stroke="${alt}" stroke-width="6" fill="none"/>`,diag:`<path d="M40 0V46H0Z" fill="${alt}"/>`,cross:`<rect x="17" width="6" height="46" fill="${alt}"/><rect y="17" width="40" height="6" fill="${alt}"/>`}[c.p]||'';
+ const fs=c.s.length>3?6.6:8.4,circ=si===1;
+ const txt=(y,f=fs)=>`<text x="20" y="${y}" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="800" font-size="${f}" letter-spacing=".2" fill="#fff">${esc(c.s)}</text>`;
+ const E=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})">${em('#fff')}</g>`;
+ let inner;
+ if(circ)inner=`<circle cx="20" cy="22" r="14.2" fill="none" stroke="${rim}" stroke-width="1.6"/><rect x="5" y="22.5" width="30" height="8.5" fill="${mix(fill,'#000000',.55)}" opacity=".88"/>${txt(29.3,fs*.9)}${E(20,14.6,.68)}`;
+ else if(lay===0)inner=`<rect x="0" y="8" width="40" height="13" fill="${mix(fill,'#000000',.55)}" opacity=".88"/>${txt(18.4)}${E(20,31,.78)}`;
+ else if(lay===1)inner=`${E(20,17,.92)}<rect x="0" y="26.5" width="40" height="8.8" fill="${mix(fill,'#000000',.55)}" opacity=".88"/>${txt(33.4,fs*.92)}`;
+ else inner=`<circle cx="20" cy="23" r="10.5" fill="${mix(fill,'#000000',.5)}" opacity=".85" stroke="${rim}" stroke-width="1"/>${txt(26,c.s.length>3?7.4:9.6)}${E(20,10.6,.42)}`;
+ return `<svg width="${size}" height="${Math.round(size*1.15)}" viewBox="0 0 40 46" aria-hidden="true"><defs><clipPath id="${id}"><path d="${sh}"/></clipPath><linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient></defs><g clip-path="url(#${id})"><rect width="40" height="46" fill="${fill}"/>${pat}${inner}<rect width="40" height="46" fill="url(#${id}g)"/></g><path d="${sh}" fill="none" stroke="${rim}" stroke-width="2.4" stroke-linejoin="round"/></svg>`;
 }
 function kitPats(c){
  const B=c.c2,T=c.c3;
@@ -1396,14 +1419,16 @@ function head(L,happy){
  const front={raspado:`<path d="M33 38Q32 17 50 16Q68 17 67 38Q64 25 50 24Q36 25 33 38Z" fill="${hc}" opacity=".45"/>`,curto:`<path d="M32 40Q30 15 50 14Q70 15 68 40Q66 27 58 25Q50 30 42 25Q34 27 32 40Z" fill="${hc}"/>`,cacheado:[[36,24],[44,18],[52,16],[60,19],[66,26],[33,32],[67,33],[48,22]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="${hc}"/>`).join(''),afro:`<path d="M31 36Q34 22 50 22Q66 22 69 36Q60 28 50 29Q40 28 31 36Z" fill="${hc}"/>`,moicano:`<path d="M33 38Q32 18 50 17Q68 18 67 38Q64 26 50 25Q36 26 33 38Z" fill="${hc}" opacity=".3"/><path d="M44 30Q45 8 50 6Q55 8 56 30Z" fill="${hc}"/>`,longo:`<path d="M31 40Q30 15 50 14Q70 15 69 40Q60 24 50 24Q40 24 31 40Z" fill="${hc}"/>`}[L.hair]||`<ellipse cx="44" cy="27" rx="6" ry="3" fill="#fff" opacity=".25"/>`;
  const gloss=['curto','longo','cacheado','afro','moicano'].includes(L.hair)?`<path d="M39 22.5Q46 18.5 54 19.5" stroke="#fff" stroke-opacity=".22" stroke-width="2.2" fill="none" stroke-linecap="round"/>`:'';
  const bd={rala:`<path d="M33 44Q34 64 50 67Q66 64 67 44Q64 57 56 58Q50 55 44 58Q36 57 33 44Z" fill="${hc}" opacity=".35"/>`,bigode:`<path d="M42 54Q50 49 58 54Q50 56 42 54Z" fill="${hc}"/>`,cavanhaque:`<path d="M42 54Q50 50 58 54Q50 55.5 42 54Z" fill="${hc}"/><path d="M45 60Q50 69 55 60Q50 62 45 60Z" fill="${hc}"/>`,cheia:`<path d="M32 42Q33 66 50 68Q67 66 68 42Q65 56 57 58Q50 53 43 58Q35 56 32 42Z" fill="${hc}"/><path d="M42 54Q50 50 58 54Q50 56 42 54Z" fill="${hc}"/>`}[L.beard]||'';
- const ol=mix(sk,'#000000',.38);
+ const ol=mix(sk,'#000000',.38),hid=uid++;
+ const hdef=`<defs><radialGradient id="hs${hid}" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".38" stop-color="#fff" stop-opacity="0"/><stop offset=".74" stop-color="#000" stop-opacity=".22"/><stop offset=".9" stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></radialGradient></defs>`;
  const lip=mix(sk,'#a3423a',.42),lipD=mix(sk,'#4a1612',.55);
  const mouth=happy?`<path d="M43.6 55.4Q50 55.9 56.4 55.4Q55.4 62.6 50 62.8Q44.6 62.6 43.6 55.4Z" fill="#5c1a16"/><path d="M44.6 55.8Q50 56.4 55.4 55.8L55 57.6Q50 58.5 45 57.6Z" fill="#fff"/><path d="M46.6 61.2Q50 62.6 53.4 61.2Q50 60.2 46.6 61.2Z" fill="#c4564d"/><path d="M43.6 55.4Q50 54.6 56.4 55.4" stroke="${lipD}" stroke-width="1" fill="none" stroke-linecap="round"/>`
  :`<path d="M45.6 56.6Q47.8 55.7 50 56.2Q52.2 55.7 54.4 56.6Q50 57.6 45.6 56.6Z" fill="${lip}"/><path d="M46 56.9Q50 60 54 56.9Q50 58.3 46 56.9Z" fill="${mix(lip,'#ffffff',.08)}"/><path d="M45.4 56.8Q50 58.2 54.6 56.8" stroke="${lipD}" stroke-width=".9" fill="none" stroke-linecap="round"/><path d="M44.8 56.3l.8.6M55.2 56.3l-.8.6" stroke="${lipD}" stroke-width=".7" stroke-linecap="round"/>`;
- return `${back}<rect x="44" y="56" width="12" height="16" fill="${dk}"/><ellipse cx="32.5" cy="44" rx="3.5" ry="5" fill="${sk}" stroke="${ol}" stroke-width=".6"/><ellipse cx="67.5" cy="44" rx="3.5" ry="5" fill="${sk}" stroke="${ol}" stroke-width=".6"/><path d="M32.4 41.5q-1.4 2.5.2 5M67.6 41.5q1.4 2.5-.2 5" stroke="${dk}" stroke-width=".9" fill="none" stroke-linecap="round"/>
+ return `${hdef}${back}<rect x="44" y="56" width="12" height="16" fill="${dk}"/><ellipse cx="32.5" cy="44" rx="3.5" ry="5" fill="${sk}" stroke="${ol}" stroke-width=".6"/><ellipse cx="67.5" cy="44" rx="3.5" ry="5" fill="${sk}" stroke="${ol}" stroke-width=".6"/><path d="M32.4 41.5q-1.4 2.5.2 5M67.6 41.5q1.4 2.5-.2 5" stroke="${dk}" stroke-width=".9" fill="none" stroke-linecap="round"/>
  <ellipse cx="50" cy="42" rx="17" ry="21" fill="${sk}" stroke="${ol}" stroke-width=".7"/>
- <path d="M33.4 46Q35 60.5 50 63Q65 60.5 66.6 46Q64 57 50 59.2Q36 57 33.4 46Z" fill="${dk}" opacity=".22"/>
- <ellipse cx="44" cy="30" rx="7" ry="4" fill="#fff" opacity=".08"/>
+ <path d="M33.4 46Q35 60.5 50 63Q65 60.5 66.6 46Q64 57 50 59.2Q36 57 33.4 46Z" fill="${dk}" opacity=".16"/>
+ <ellipse cx="50" cy="42" rx="17" ry="21" fill="url(#hs${hid})"/>
+ <path d="M36 30Q40 24 46 22.5" stroke="#fff" stroke-opacity=".22" stroke-width="2" fill="none" stroke-linecap="round"/>
  <ellipse cx="39.5" cy="50.5" rx="3.4" ry="1.9" fill="#e5735f" opacity=".22"/><ellipse cx="60.5" cy="50.5" rx="3.4" ry="1.9" fill="#e5735f" opacity=".22"/>
  ${front}<ellipse cx="43" cy="43.2" rx="3.4" ry="2.4" fill="#fff"/><ellipse cx="57" cy="43.2" rx="3.4" ry="2.4" fill="#fff"/><circle cx="43.4" cy="43.3" r="1.8" fill="${ey}"/><circle cx="57.4" cy="43.3" r="1.8" fill="${ey}"/><circle cx="43.4" cy="43.3" r=".85" fill="#111"/><circle cx="57.4" cy="43.3" r=".85" fill="#111"/><circle cx="44.1" cy="42.6" r=".55" fill="#fff"/><circle cx="58.1" cy="42.6" r=".55" fill="#fff"/>
  <path d="M39.4 42.6Q43 40.2 46.6 42.4M53.4 42.4Q57 40.2 60.6 42.6" stroke="#2a1d17" stroke-width=".9" fill="none" stroke-linecap="round"/>
@@ -1413,6 +1438,42 @@ function head(L,happy){
 function limb(a,b,w1,w2,fill){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,h1=w1/2,h2=w2/2;
  const P=[[a[0]+nx*h1,a[1]+ny*h1],[b[0]+nx*h2,b[1]+ny*h2],[b[0]-nx*h2,b[1]-ny*h2],[a[0]-nx*h1,a[1]-ny*h1]].map(p=>p.map(v=>v.toFixed(1)).join(' '));
  return `<path d="M${P[0]}L${P[1]}L${P[2]}L${P[3]}Z" fill="${fill}"/><circle cx="${a[0]}" cy="${a[1]}" r="${h1}" fill="${fill}"/><circle cx="${b[0]}" cy="${b[1]}" r="${h2}" fill="${fill}"/>`}
+// membro com volume: cilindro iluminado de cima-esquerda (brilho, meio-tom, sombra-núcleo, luz refletida)
+function vgeo(a,b,w1,w2,bg=0){
+ const f=v=>(+v).toFixed(1),dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;let nx=-dy/L,ny=dx/L;
+ if(nx*-.6+ny*-.8<0){nx=-nx;ny=-ny}
+ const h1=w1/2,h2=w2/2,hm=(h1+h2)/2,m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+ const A1=[a[0]+nx*h1,a[1]+ny*h1],B1=[b[0]+nx*h2,b[1]+ny*h2],B2=[b[0]-nx*h2,b[1]-ny*h2],A2=[a[0]-nx*h1,a[1]-ny*h1];
+ const C1=[m[0]+nx*(hm+bg*.3),m[1]+ny*(hm+bg*.3)],C2=[m[0]-nx*(hm+bg),m[1]-ny*(hm+bg)];
+ const q=(C,P,Q)=>[2*C[0]-(P[0]+Q[0])/2,2*C[1]-(P[1]+Q[1])/2],Q1=q(C1,A1,B1),Q2=q(C2,B2,A2);
+ const hw=Math.max(h1,h2)+bg*.6,g1=[m[0]+nx*hw,m[1]+ny*hw],g2=[m[0]-nx*hw,m[1]-ny*hw];
+ const P=v=>f(v[0])+' '+f(v[1]);
+ return{d:`M${P(A1)}Q${P(Q1)} ${P(B1)}L${P(B2)}Q${P(Q2)} ${P(A2)}Z`,s1:`M${P(A1)}Q${P(Q1)} ${P(B1)}`,s2:`M${P(B2)}Q${P(Q2)} ${P(A2)}`,A1,B1,B2,A2,g1,g2,P,f,ang:Math.atan2(dy,dx)*180/Math.PI,len:L};
+}
+// sombreado de cilindro só com transparência (para tecido com estampa por baixo)
+function shadeGrad(gid,G,k=1){return `<linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="${G.f(G.g1[0])}" y1="${G.f(G.g1[1])}" x2="${G.f(G.g2[0])}" y2="${G.f(G.g2[1])}"><stop offset="0" stop-color="#000" stop-opacity="${.06*k}"/><stop offset=".22" stop-color="#fff" stop-opacity="${.2*k}"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset=".77" stop-color="#000" stop-opacity="${.32*k}"/><stop offset=".91" stop-color="#000" stop-opacity="${.2*k}"/><stop offset="1" stop-color="#000" stop-opacity="${.28*k}"/></linearGradient>`}
+// estampa da manga seguindo o braço, igual à do corpo da camisa
+function sleevePat(K,i,G,a){
+ const B=K.c2,T=K.c3;let inner='',base=K.c1;
+ if(K.p==='vstripes')inner=[-3,-2,-1,0,1,2,3].map(k=>`<rect x="${k*13-3.2}" y="-14" width="6.5" height="60" fill="${B}"/>`).join('');
+ else if(K.p==='hoops')inner=[-1,0,1,2,3,4].map(k=>`<rect x="-20" y="${k*12-2}" width="40" height="6" fill="${B}"/>`).join('');
+ else if(K.p==='halves'&&i===1)base=B;
+ else if(K.p==='sleeves')base=B;
+ return `<rect x="-30" y="-20" width="60" height="80" fill="${base}"/>${inner?`<g>${inner}</g>`:''}`;
+}
+function vlimb(a,b,w1,w2,c,o={}){
+ const f=v=>(+v).toFixed(1),dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;let nx=-dy/L,ny=dx/L;
+ if(nx*-.6+ny*-.8<0){nx=-nx;ny=-ny}
+ const h1=w1/2,h2=w2/2,hm=(h1+h2)/2,bg=o.b||0,m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+ const A1=[a[0]+nx*h1,a[1]+ny*h1],B1=[b[0]+nx*h2,b[1]+ny*h2],B2=[b[0]-nx*h2,b[1]-ny*h2],A2=[a[0]-nx*h1,a[1]-ny*h1];
+ const C1=[m[0]+nx*(hm+bg*.3),m[1]+ny*(hm+bg*.3)],C2=[m[0]-nx*(hm+bg),m[1]-ny*(hm+bg)];
+ const q=(C,P,Q)=>[2*C[0]-(P[0]+Q[0])/2,2*C[1]-(P[1]+Q[1])/2],Q1=q(C1,A1,B1),Q2=q(C2,B2,A2);
+ const gid='vl'+(uid++),hw=Math.max(h1,h2)+bg*.6,g1=[m[0]+nx*hw,m[1]+ny*hw],g2=[m[0]-nx*hw,m[1]-ny*hw],hi=o.fab?.12:.2;
+ const g=`<linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="${f(g1[0])}" y1="${f(g1[1])}" x2="${f(g2[0])}" y2="${f(g2[1])}"><stop offset="0" stop-color="${mix(c,'#000000',.04)}"/><stop offset=".22" stop-color="${mix(c,'#ffffff',hi)}"/><stop offset=".5" stop-color="${c}"/><stop offset=".76" stop-color="${mix(c,'#000000',.3)}"/><stop offset=".9" stop-color="${mix(c,'#000000',.22)}"/><stop offset="1" stop-color="${mix(c,'#000000',.27)}"/></linearGradient>`;
+ const ends=o.nc?'':`<circle cx="${f(a[0])}" cy="${f(a[1])}" r="${f(h1)}" fill="url(#${gid})"/><circle cx="${f(b[0])}" cy="${f(b[1])}" r="${f(h2)}" fill="url(#${gid})"/>`;
+ const ln=mix(c,'#000000',.5);
+ return `${g}${ends}<path d="M${f(A1[0])} ${f(A1[1])}Q${f(Q1[0])} ${f(Q1[1])} ${f(B1[0])} ${f(B1[1])}L${f(B2[0])} ${f(B2[1])}Q${f(Q2[0])} ${f(Q2[1])} ${f(A2[0])} ${f(A2[1])}Z" fill="url(#${gid})"/>${o.nl?'':`<path d="M${f(A1[0])} ${f(A1[1])}Q${f(Q1[0])} ${f(Q1[1])} ${f(B1[0])} ${f(B1[1])}M${f(B2[0])} ${f(B2[1])}Q${f(Q2[0])} ${f(Q2[1])} ${f(A2[0])} ${f(A2[1])}" fill="none" stroke="${ln}" stroke-width=".7" stroke-opacity=".7"/>`}`;
+}
 // jogador de corpo inteiro: pose 'lift' (levantando a taça) ou 'kick' (chutando)
 function playerFig(o){
  const{pose,look:L,kit:K,skin:SK,num,trophy,crestId}=o;
@@ -1421,25 +1482,35 @@ function playerFig(o){
  const J=pose==='lift'?{sh:[[98,172],[142,172]],el:[[100,135],[140,135]],ha:[[108,104],[132,104]],hip:[[109,251],[131,251]],kn:[[107,272],[133,272]],an:[[105,290],[135,290]],head:[78,102,.84]}
   :{sh:[[101,172],[139,170]],el:[[73,193],[163,193]],ha:[[47,176],[178,221]],hip:[[110,250],[130,250]],kn:[[105,272],[150,266]],an:[[100,292],[176,262]],head:[78,100,.84]};
  const torso='M96 165C106 158.5 134 158.5 144 165Q148.5 169 149.5 176C148.5 186 146 196 143.5 206C142.6 216 142.6 224 143.5 231H96.5C97.4 224 97.4 216 96.5 206C94 196 91.5 186 90.5 176Q91.5 169 96 165Z';
- const boot=(x,y,dir)=>`<g transform="translate(${x} ${y}) scale(${dir} 1)"><path d="M-6-5q-2 7 4 8h16q4 0 4-3t-5-4l-7-3q-4-1-6 0z" fill="#16161a"/><path d="M-4 3h20" stroke="${K.c1}" stroke-width="1.6"/><path d="M-1 4v2M5 4v2M11 4v2" stroke="#55555c" stroke-width="1.6"/></g>`;
+ const boot=(x,y,dir)=>`<g transform="translate(${x} ${y}) scale(${dir} 1)"><path d="M-6-5q-2 7 4 8h16q4 0 4-3t-5-4l-7-3q-4-1-6 0z" fill="#16161a"/><path d="M-4 3h20" stroke="${K.c1}" stroke-width="1.6"/><path d="M-1 4v2M5 4v2M11 4v2" stroke="#55555c" stroke-width="1.6"/><path d="M2-3.6q5-.6 9 1.6" stroke="#fff" stroke-opacity=".28" stroke-width="1.2" fill="none" stroke-linecap="round"/></g>`;
  const arm=(i)=>{const s=J.sh[i],e=J.el[i],h=J.ha[i];const mid=[s[0]+(e[0]-s[0])*.45,s[1]+(e[1]-s[1])*.45];
-  return `${limb(s,e,14,12,`url(#${id}sk)`)}${limb(e,h,12,9.5,SK)}${limb(s,mid,19,17,K.c1)}<path d="M${(mid[0]-8).toFixed(1)} ${mid[1].toFixed(1)}h16" stroke="${T}" stroke-width="3" stroke-linecap="round" transform="rotate(${(Math.atan2(e[1]-s[1],e[0]-s[0])*180/Math.PI+90).toFixed(0)} ${mid[0].toFixed(1)} ${mid[1].toFixed(1)})"/><ellipse cx="${h[0]}" cy="${h[1]}" rx="6.5" ry="6" fill="${SK}"/><path d="M${h[0]-4} ${h[1]-2}q4-3 8 0" stroke="${skD}" stroke-width="1" fill="none"/>`};
- const leg=(i,dir)=>`${limb(J.hip[i],J.kn[i],15,12,`url(#${id}sk)`)}${limb(J.kn[i],J.an[i],12,10,SO)}${(()=>{const k=J.kn[i],a=J.an[i];const q=t=>[+(k[0]+(a[0]-k[0])*t).toFixed(1),+(k[1]+(a[1]-k[1])*t).toFixed(1)];const p1=q(.3),p2=q(.42);return limb(p1,p2,11.6,11.2,SO2).replace(/<circle[^>]*\/>/g,'')})()}${boot(J.an[i][0],J.an[i][1]+3,dir)}`;
+  return `${vlimb(s,e,14,12,SK,{b:1.6})}${vlimb(e,h,12,9.5,SK,{b:1.3})}${(()=>{const G=vgeo(s,mid,20,17.5,.6),sid=`${id}sl${i}`,ext=[s[0]-(mid[0]-s[0])*.35,s[1]-(mid[1]-s[1])*.35],G2=vgeo(ext,mid,21,17.5,.6);return `<clipPath id="${sid}"><path d="${G2.d}"/></clipPath><g clip-path="url(#${sid})"><g transform="translate(${G.f(s[0])} ${G.f(s[1])}) rotate(${G.f(G.ang-90)})">${sleevePat(K,i,G)}</g><path d="${G2.d}" fill="url(#${sid}g)"/></g>${shadeGrad(sid+'g',G2)}<path d="${G2.s1}M${G2.P(G2.B1)}L${G2.P(G2.B2)}${G2.s2}" fill="none" stroke="${mix(K.c1,'#000000',.55)}" stroke-opacity=".7" stroke-width=".8"/>`})()}<path d="M${(mid[0]-8).toFixed(1)} ${mid[1].toFixed(1)}h16" stroke="${T}" stroke-width="3" stroke-linecap="round" transform="rotate(${(Math.atan2(e[1]-s[1],e[0]-s[0])*180/Math.PI+90).toFixed(0)} ${mid[0].toFixed(1)} ${mid[1].toFixed(1)})"/><ellipse cx="${h[0]}" cy="${h[1]}" rx="6.5" ry="6" fill="${SK}"/><path d="M${h[0]-4} ${h[1]-2}q4-3 8 0" stroke="${skD}" stroke-width="1" fill="none"/>`};
+ const leg=(i,dir)=>`${vlimb(J.hip[i],J.kn[i],15.5,12,SK,{b:1.8})}${vlimb(J.kn[i],J.an[i],12,9.6,SO,{fab:1,b:2})}${(()=>{const k=J.kn[i],a=J.an[i];const q=t=>[+(k[0]+(a[0]-k[0])*t).toFixed(1),+(k[1]+(a[1]-k[1])*t).toFixed(1)];const p1=q(.3),p2=q(.42);return vlimb(p1,p2,12.2,11.6,SO2,{fab:1,nc:1,b:1.2,nl:1})})()}${(()=>{const h=J.hip[i],k=J.kn[i];const e=[+(h[0]+(k[0]-h[0])*.42).toFixed(1),+(h[1]+(k[1]-h[1])*.42).toFixed(1)];return limb(h,e,15.2,14.2,'rgba(0,0,0,.24)').replace(/<circle[^>]*\/>$/,'')})()}${boot(J.an[i][0],J.an[i][1]+3,dir)}`;
  return `<defs><clipPath id="${id}t"><path d="${torso}"/></clipPath>
- <linearGradient id="${id}g" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".32"/><stop offset=".42" stop-color="#fff" stop-opacity=".14"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".34"/></linearGradient>
- <linearGradient id="${id}sk" x1="0" x2="1"><stop offset="0" stop-color="${mix(SK,'#000000',.16)}"/><stop offset=".5" stop-color="${SK}"/><stop offset="1" stop-color="${mix(SK,'#000000',.22)}"/></linearGradient></defs>
+ <linearGradient id="${id}g" x1="0" y1="0" x2="1" y2=".25"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".3" stop-color="#fff" stop-opacity=".04"/><stop offset=".62" stop-color="#000" stop-opacity=".06"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></linearGradient>
+ <linearGradient id="${id}sk" x1="0" x2="1"><stop offset="0" stop-color="${mix(SK,'#ffffff',.1)}"/><stop offset=".45" stop-color="${SK}"/><stop offset="1" stop-color="${mix(SK,'#000000',.26)}"/></linearGradient>
+ <linearGradient id="${id}cy" gradientUnits="userSpaceOnUse" x1="89" y1="0" x2="151" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".08"/><stop offset=".22" stop-color="#fff" stop-opacity=".22"/><stop offset=".48" stop-color="#fff" stop-opacity="0"/><stop offset=".77" stop-color="#000" stop-opacity=".34"/><stop offset=".91" stop-color="#000" stop-opacity=".2"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
+ <linearGradient id="${id}cv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".14"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient>
+ <filter id="${id}bl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.6"/></filter></defs>
  <ellipse cx="${pose==='lift'?120:128}" cy="296" rx="${pose==='lift'?62:72}" ry="7" fill="rgba(0,0,0,.35)"/>
- ${leg(0,-1)}${leg(1,pose==='lift'?1:1)}
- ${(()=>{const sp='M97 229H143Q145.5 236 146.5 243L147.5 255Q137 258.5 125.5 255.5L121.5 247.5H118.5L114.5 255.5Q103 258.5 92.5 255L93.5 243Q94.5 236 97 229Z';return `<path d="${sp}" fill="${SH}"/><path d="${sp}" fill="url(#${id}g)" opacity=".75"/><path d="${sp}" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="1"/>`})()}
- <path d="M95.2 235L93.4 254.6M144.8 235L146.6 254.6" stroke="${SO2}" stroke-width="2.6"/><path d="M110 232q1.5 9 .5 19M130 232q-1.5 9-.5 19M118 247q2-3 4 0" stroke="rgba(0,0,0,.14)" stroke-width="1.3" fill="none"/><path d="M98 231.5h44" stroke="rgba(0,0,0,.2)" stroke-width="1.4"/>
- <g class="${pose==='lift'?'arms':''}">${arm(0)}${arm(1)}${trophy||''}${pose==='lift'?`<ellipse cx="${J.ha[0][0]+1}" cy="${J.ha[0][1]-3}" rx="6.5" ry="6" fill="${SK}"/><ellipse cx="${J.ha[1][0]-1}" cy="${J.ha[1][1]-3}" rx="6.5" ry="6" fill="${SK}"/>`:''}</g>
+ <g>${leg(0,-1)}${leg(1,pose==='lift'?1:1)}
+ ${(()=>{
+  const W='M97 229H143L144.6 241.5H95.4Z',cid=`${id}s`,ln=mix(SH,'#000000',.55);
+  const tubes=[0,1].map(i=>{const h=J.hip[i],k=J.kn[i];return vgeo([h[0]+(i?-1.5:1.5),236],[+(h[0]+(k[0]-h[0])*.3).toFixed(1),+(h[1]+(k[1]-h[1])*.3).toFixed(1)],25,23.5,.4)});
+  let o=`<clipPath id="${cid}"><path d="${W}"/>${tubes.map(G=>`<path d="${G.d}"/>`).join('')}</clipPath><g clip-path="url(#${cid})"><rect x="70" y="215" width="110" height="70" fill="${SH}"/>`;
+  o+=tubes.map((G,i)=>`${shadeGrad(cid+'g'+i,G,.9)}<path d="${G.d}" fill="url(#${cid}g${i})"/>`).join('');
+  o+=`<path d="${W}" fill="url(#${id}cy)" opacity=".75"/><path d="M90 228H150V233.5Q120 237 90 233.5Z" fill="rgba(0,0,0,.24)"/><path d="M90 233.5Q120 237 150 233.5V235.5Q120 239 90 235.5Z" fill="rgba(0,0,0,.08)"/><path d="M120 241.5q.2 5-.6 9.5" stroke="rgba(0,0,0,.26)" stroke-width="1.4" stroke-linecap="round" fill="none"/></g>`;
+  o+=tubes.map((G,i)=>{const sg=i?1:-1,x1=(G.A1[0]+G.B1[0])/2,x2=(G.A2[0]+G.B2[0])/2,outer=(x1-120)*sg>(x2-120)*sg?G.s1:G.s2;
+   return `<path d="${outer}" stroke="${SO2}" stroke-width="2.6" fill="none"/><path d="M${G.P(G.B1)}L${G.P(G.B2)}" stroke="${ln}" stroke-opacity=".85" stroke-width="1.1"/><path d="M${G.P(G.B1)}L${G.P(G.B2)}" stroke="#fff" stroke-opacity=".12" stroke-width="1" transform="translate(0 -1.6)"/>`}).join('');
+  return o+`<path d="M97 229.6H143" stroke="${ln}" stroke-opacity=".5" stroke-width=".8"/>`;})()}
+ <g class="${pose==='lift'?'arms':''}">${arm(0)}${arm(1)}${trophy||''}${pose==='lift'?`${[0,1].map(i=>{const x=J.ha[i][0]+(i?-1:1),y=J.ha[i][1]-3;return `<ellipse cx="${x}" cy="${y}" rx="6.5" ry="6" fill="url(#${id}sk)"/><path d="M${x-4} ${y-1.5}h8M${x-4.2} ${y+1}h8.4M${x-3.6} ${y+3.4}h7.2" stroke="${skD}" stroke-width=".8" stroke-linecap="round" opacity=".8"/>`}).join('')}`:''}</g>
  <g clip-path="url(#${id}t)"><rect x="80" y="150" width="80" height="90" fill="${K.c1}"/><g transform="translate(78 156) scale(.72 .66)">${kitPats(K)}</g>
   <path d="M104 170q-2 18 1 36q1 12 0 24M136 170q2 18-1 36q-1 12 0 24" stroke="rgba(0,0,0,.1)" stroke-width="1.8" fill="none"/><path d="M100 200q20 6 40 0M99 218q21 5 42 0" stroke="rgba(0,0,0,.08)" stroke-width="1.4" fill="none"/><path d="M92 176q4 14 6 30M148 176q-4 14-6 30" stroke="rgba(0,0,0,.18)" stroke-width="3" fill="none"/>
-  <rect x="80" y="150" width="80" height="90" fill="url(#${id}g)"/></g>
- <path d="${torso}" fill="none" stroke="rgba(0,0,0,.3)" stroke-width="1.1"/><path d="M96.6 229.5H143.4" stroke="${T}" stroke-width="2.6"/>
- <path d="M112 152h16v12h-16z" fill="${skD}"/><path d="M108 163Q120 174 132 163" fill="${mix(SK,'#000000',.1)}" stroke="${T}" stroke-width="3.6" stroke-linejoin="round"/>
+  <rect x="80" y="150" width="80" height="90" fill="url(#${id}cy)"/><rect x="80" y="156" width="80" height="78" fill="url(#${id}cv)" opacity=".8"/><path d="M105 162Q120 179 135 162V166Q120 183 105 166Z" fill="rgba(0,0,0,.24)" filter="url(#${id}bl)"/><path d="M92 170Q96 168 100 175M148 170Q144 168 140 175" stroke="rgba(0,0,0,.3)" stroke-width="3" fill="none" filter="url(#${id}bl)"/><path d="M93.5 179Q96.5 193 98.2 207" stroke="#fff" stroke-opacity=".3" stroke-width="1.4" fill="none" stroke-linecap="round"/></g>
+ <path d="M90.8 180C91.6 188 94 196 96.5 206C97.4 216 97.4 224 96.5 231M149.2 180C148.4 188 146 196 143.5 206C142.6 216 142.6 224 143.5 231" fill="none" stroke="${mix(K.c1,'#000000',.55)}" stroke-opacity=".7" stroke-width=".8"/><path d="M101 166Q93 168 90.5 176M139 166Q147 168 149.5 176" stroke="rgba(0,0,0,.12)" stroke-width="1.2" fill="none"/><path d="M96.6 229.5H143.4" stroke="${T}" stroke-width="2.6"/>
+ ${vlimb([120,150],[120,166],16,17,mix(SK,'#000000',.1),{nc:1,nl:1})}<path d="M112.5 152q7.5 4.5 15 0v2q-7.5 4.5-15 0z" fill="rgba(0,0,0,.14)"/><path d="M108 163Q120 174 132 163" fill="${mix(SK,'#000000',.1)}" stroke="${T}" stroke-width="3.6" stroke-linejoin="round"/>
  ${crestId!=null?`<g transform="translate(98 178)">${crest(crestId,12)}</g>`:''}<text x="135" y="197" text-anchor="middle" font-family="Anton,Impact" font-size="17" fill="${contrast(K.c2,K.c1)>2.2?K.c2:inkOn(K.c1)}" stroke="rgba(0,0,0,.35)" stroke-width=".6" paint-order="stroke">${num}</text>
- <g transform="translate(${J.head[0]} ${J.head[1]}) scale(${J.head[2]})">${head(L,pose==='lift').replace(/<rect x="44" y="56" width="12" height="16"[^>]*\/>/,'')}</g>`;
+ <g transform="translate(${J.head[0]} ${J.head[1]}) scale(${J.head[2]})">${head(L,pose==='lift').replace(/<rect x="44" y="56" width="12" height="16"[^>]*\/>/,'')}</g></g>`;
 }
 function avatar(L,kit,size,num,cid){
  const id='av'+(uid++),c=kit,A=c.c1,T=(c.c3&&c.c3!==c.c1)?c.c3:c.c2;
